@@ -14,11 +14,12 @@ import LinearGradient from "react-native-linear-gradient";
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { GoogleSignin } from '@react-native-google-signin/google-signin'; // ⭐ ADDED
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import useHandleMutation from "../hooks/useHandleMutation";
 import { navigate } from "../navigation/NavigationService";
 import { useSendOtpMutation } from "../redux/api/authApi";
 import Header from '../components/Login/Header'
+import { clearLoadingKey } from "../redux/slices/alertSlice";
 
 export default function EnterEmailScreen() {
   const [email, setEmail] = useState("");
@@ -28,13 +29,17 @@ export default function EnterEmailScreen() {
   const loading = useSelector(state => state.alert.loadingMap.sendOtpLoading);
 
   const [userData, setUserData] = useState(null); // ⭐ ADDED
-
+  const dispatch = useDispatch()
   // ⭐ Google Init
   useEffect(() => {
     GoogleSignin.configure({
       webClientId: '243310166105-39bjnquqcdi7ccccfi1b3ll2bkta8los.apps.googleusercontent.com',
       offlineAccess: true,
     });
+
+    return () => {
+      dispatch(clearLoadingKey("sendOtpLoading"));
+    }
   }, []);
 
   // ⭐ Google Login Function
@@ -67,8 +72,7 @@ export default function EnterEmailScreen() {
 
             {/* Header */}
             <Header
-              HeadingTitle={"SafeTracker"}
-              HeadingText={"Enter your email to continue"}
+              HeadingTitle={"SafeTracker"} HeadingText={"Enter your email to continue"}
               Icon={<Icon name="shield" size={28} color="#fff" />}
             />
 

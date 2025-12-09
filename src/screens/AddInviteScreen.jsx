@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -31,11 +31,15 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 // Navigate to dashboard
 import { navigate } from "../navigation/NavigationService";
+import { getUser } from "../utils/authStorage";
+import { useRoute } from "@react-navigation/native";
 
 const AddInviteScreen = () => {
 
+  const { inviteCode } = getUser()
+
   // Temporary invite code (future: fetch from backend)
-  const inviteCode = "431UZS8VQ";
+
 
   // Reference for QR code for saving/sharing later
   const qrRef = useRef(null);
@@ -95,16 +99,23 @@ const AddInviteScreen = () => {
   };
 
 
-  // Direct WhatsApp send intent
+
+
+
   const handleWhatsApp = async () => {
-    const message = `Use this code to connect: ${inviteCode}`;
+    const inviteUrl = `https://parenttracker.netlify.app?code=${inviteCode}`;
+
+    const message = `Connect with me on Parent Tracker 🔒\nUse this code: ${inviteCode}\n${inviteUrl}`;
+
     const url = `whatsapp://send?text=${encodeURIComponent(message)}`;
-
-    // Check WhatsApp installed?
     const supported = await Linking.canOpenURL(url);
-
     supported ? Linking.openURL(url) : showToast("WhatsApp not installed");
   };
+
+
+
+
+
 
   // System share — opens Instagram, Gmail, Messenger etc. — automatically
   const handleShare = async () => {
@@ -119,6 +130,9 @@ const AddInviteScreen = () => {
 
   // After sharing completed → Move to Parent Dashboard
   const handleDone = () => navigate("parent-dashboard");
+
+
+
 
   return (
     <SafeAreaView style={styles.safe}>

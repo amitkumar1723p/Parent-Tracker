@@ -67,6 +67,10 @@ export async function removeAuth() {
   }
 }
 
+export function getUser() {
+  const user = mmkvStorage.getItem(USER_KEY);
+  return user
+}
 
 
 

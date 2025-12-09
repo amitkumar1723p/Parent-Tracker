@@ -21,6 +21,7 @@ import ParentDashboardScreen from "../screens/ParentDashboardScreen";
 import ChildDashboardScreen from "../screens/ChildDashboardScreen";
 import ConnectToParentScreen from "../screens/ConnectToParentScreen";
 import ConnectedSuccessScreen from "../screens/ConnectedSuccessScreen";
+import { Text } from "react-native-svg";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -107,14 +108,31 @@ const AppNavigator = () => {
   }, []);
 
 
-  
+
 
 
   if (!appReady) return <SplashScreen />;
 
 
+
+  const linking = {
+    prefixes: ["parenttracker://", "https://parenttracker.netlify.app"],
+    config: {
+      screens: {
+        // Deep link root -> child screen
+        child: {
+          path: "",  // root path
+          parse: {
+            code: (code) => code,
+          },
+        },
+      },
+    },
+  };
+
+
   return (
-    <NavigationContainer ref={navigationRef}>
+    <NavigationContainer ref={navigationRef} linking={linking} fallback={<Text>Loading...</Text>}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
 
 
@@ -134,7 +152,7 @@ const AppNavigator = () => {
         {userRole === "parent" && (
           <>
             <Stack.Screen name="parent-dashboard" component={ParentTabs} />
-
+            <Stack.Screen name="add-invite" component={AddInviteScreen} />
             <Stack.Screen
               name="add-child-screen"
               component={AddChildScreen}
@@ -150,7 +168,7 @@ const AppNavigator = () => {
               }}
             />
 
-            <Stack.Screen name="add-invite" component={AddInviteScreen} />
+
           </>
         )}
 

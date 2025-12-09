@@ -7,6 +7,7 @@ import {
   ScrollView,
   Image,
   TouchableOpacity,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { navigate } from "../navigation/NavigationService";
@@ -114,7 +115,11 @@ export default function ParentDashboardScreen() {
           <View style={styles.childrenHeader}>
             <Text style={styles.cardTitle}>Children</Text>
             <TouchableOpacity onPress={() => {
+
               navigate('add-invite')
+
+
+
 
             }}>
               <Text style={styles.addChild}>Connect Children</Text>
