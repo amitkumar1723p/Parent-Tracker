@@ -5,15 +5,15 @@ export const authApi = baseApi.injectEndpoints({
   endpoints: builder => ({
     sendOtp: builder.mutation({
       query: body => ({
-        url:  '/api/auth/v1/send-otp',
+        url: '/api/auth/v1/send-otp',
         method: 'POST',
         body,
       }),
     }),
 
-   verifyOtp: builder.mutation({
+    verifyOtp: builder.mutation({
       query: body => ({
-        url:  '/api/auth/v1/verify-otp',
+        url: '/api/auth/v1/verify-otp',
         method: 'POST',
         body,
       }),
@@ -21,15 +21,17 @@ export const authApi = baseApi.injectEndpoints({
 
 
 
-completeProfile: builder.mutation({
-  query: (formData) => ({
-    url: '/api/auth/v1/complete-profile',
-    method: 'POST',
-    body: formData,
-    // 👇 IMPORTANT
-    formData: true,
-  }),
-}),
+    completeProfile: builder.mutation({
+      query: (formData) => ({
+        url: '/api/auth/v1/complete-profile',
+        method: 'POST',
+        body: formData,
+        // 👇 IMPORTANT
+        formData: true,
+      }),
+    }),
+
+
 
 
 
@@ -38,10 +40,10 @@ completeProfile: builder.mutation({
   }),
 });
 export const {
-  useSendOtpMutation ,
+  useSendOtpMutation,
   useVerifyOtpMutation,
- useCompleteProfileMutation
-//   useLazyGetMeQuery,
-//   useEditProfileMutation,
-//   useVerifyOtpMutation,
+  useCompleteProfileMutation
+  //   useLazyGetMeQuery,
+  //   useEditProfileMutation,
+  //   useVerifyOtpMutation,
 } = authApi;

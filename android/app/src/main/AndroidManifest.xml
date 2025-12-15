@@ -43,6 +43,7 @@
      This is mandatory for accessing user-selected photos securely. -->
 <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
 
 
