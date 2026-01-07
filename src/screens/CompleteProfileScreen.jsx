@@ -37,9 +37,7 @@ const FEATURES = {
 };
 
 export default function CompleteProfileScreen() {
-  const loading = useSelector(
-    (s) => s?.alert?.loadingMap?.completeProfileLoading === true
-  );
+
   const route = useRoute();
   const { email } = route.params;
   const [userProfilePhoto, setuserProfilePhoto] = useState(null);
@@ -74,7 +72,7 @@ export default function CompleteProfileScreen() {
 
   //  Api Call   functions
   const [completeProfile] = useCompleteProfileMutation();
-  const handleMutation = useHandleMutation();
+  const { handleMutation, Loading } = useHandleMutation();
   const [userData, setUserData] = useState({})
 
 
@@ -103,7 +101,6 @@ export default function CompleteProfileScreen() {
     let res = await handleMutation({
       apiFunc: completeProfile,
       params: formData,
-      label: "completeProfileLoading",
     });
 
 
@@ -431,12 +428,12 @@ export default function CompleteProfileScreen() {
 
 
             // }}
-            disabled={loading}>
+            disabled={Loading}>
             <LinearGradient
               colors={["#7CB4FF", "#6EE2A4"]}
-              style={[styles.ctaBtn, loading && { opacity: 0.6 }]}
+              style={[styles.ctaBtn, Loading && { opacity: 0.6 }]}
             >
-              {loading ? (
+              {Loading ? (
                 <MaterialCommunityIcons name="loading" size={18} color="#fff" />
               ) : (
                 <Text style={styles.ctaText}>Complete Profile</Text>

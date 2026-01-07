@@ -2,7 +2,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Alert, View } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { getAuth, onAuthChanged } from "../utils/authStorage";
 import { navigationRef } from "./NavigationService";
@@ -23,8 +23,18 @@ import ConnectToParentScreen from "../screens/ConnectToParentScreen";
 import ConnectedSuccessScreen from "../screens/ConnectedSuccessScreen";
 import { Text } from "react-native-svg";
 
+import getFcmToken from '../services/fcm.js';
+import { notificationApi, useSaveFcmTokenMutation } from '../redux/api/notificationApi';
+import messaging from '@react-native-firebase/messaging';
+import NotificaitonScreen from '../screens/NotificationScreen.jsx'
+import { store } from "../redux/store.js";
+import ApproveConnectionScreen from '../screens/ApproveConnectionScreen.jsx'
+import showConnectionNotification from '../services/showConnectionNotification.js'
+import createChannels from '../services/notificationChannels.js'
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
+
 
 
 // ---------------- PARENT TABS ----------------
@@ -109,7 +119,100 @@ const AppNavigator = () => {
 
 
 
+  //  fire base code ---- start
 
+  const [saveFcmToken] = useSaveFcmTokenMutation();
+
+
+  // 🔹 Initial token save
+  useEffect(() => {
+    if (!userRole || userRole === "auth") return;
+
+    (async () => {
+      const token = await getFcmToken();
+      if (token) {
+        saveFcmToken({ token });
+      }
+    })();
+  }, [userRole]);
+
+
+  // 🔹 Token refresh listener
+  useEffect(() => {
+    if (!userRole || userRole === "auth") return;
+
+    const unsubscribe = messaging().onTokenRefresh(async newToken => {
+      saveFcmToken({ token: newToken });
+    });
+
+    return unsubscribe;
+  }, [userRole]);
+
+
+
+
+
+
+  // useEffect(() => {
+  //   const unsubscribe = messaging().onMessage(async remoteMessage => {
+  //     console.log("🔥 Foreground notification:", remoteMessage);
+
+  //     const newNotification = {
+  //       _id: remoteMessage.messageId || Date.now().toString(),
+  //       title: remoteMessage.notification?.title || 'Notification',
+  //       body: remoteMessage.notification?.body || '',
+  //       type: remoteMessage.data?.type || 'GENERAL',
+  //       isRead: false,
+  //       createdAt: new Date().toISOString(),
+  //     };
+
+  //     // 🔥🔥 RTK QUERY CACHE UPDATE (REALTIME)
+  //     store.dispatch(
+  //       notificationApi.util.updateQueryData(
+  //         'getNotifications',
+  //         undefined,
+  //         draft => {
+  //           // newest on top
+  //           draft.notifications.unshift(newNotification);
+  //         }
+  //       )
+  //     );
+
+
+
+  //     // OPTION A: Custom alert
+  //     Alert.alert(
+  //       remoteMessage.notification?.title || "Notification",
+  //       remoteMessage.notification?.body || "",
+  //       [
+  //         {
+  //           text: "Open",
+  //           onPress: () => {
+  //             navigationRef.current?.navigate('approve-connection');
+  //           },
+  //         },
+  //         { text: "Ignore", style: "cancel" },
+  //       ]
+  //     );
+  //   });
+
+  //   return unsubscribe;
+  // }, []);
+
+  useEffect(() => {
+    const unsubscribe = messaging().onMessage(async remoteMessage => {
+      showConnectionNotification(remoteMessage);
+    });
+
+    return unsubscribe;
+  }, []);
+
+
+  useEffect(() => {
+    createChannels();
+  }, []);
+
+  //  fire base code ----- end
 
   if (!appReady) return <SplashScreen />;
 
@@ -151,6 +254,7 @@ const AppNavigator = () => {
         {/* 🟢 PARENT FLOW */}
         {userRole === "parent" && (
           <>
+            <Stack.Screen name="approve-connection" component={ApproveConnectionScreen} />
             <Stack.Screen name="parent-dashboard" component={ParentTabs} />
             <Stack.Screen name="add-invite" component={AddInviteScreen} />
             <Stack.Screen
@@ -167,6 +271,10 @@ const AppNavigator = () => {
                 },
               }}
             />
+
+            <Stack.Screen name="notificaton-screen" component={NotificaitonScreen} />
+
+
 
 
           </>

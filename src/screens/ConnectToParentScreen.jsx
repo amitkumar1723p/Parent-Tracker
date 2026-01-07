@@ -22,8 +22,7 @@ import { clearLoadingKey } from "../redux/slices/alertSlice";
 export default function ConnectToParentScreen({ }) {
   const [code, setCode] = useState("");
 
-  const handleMutation = useHandleMutation();
-  const loading = useSelector(state => state?.alert?.loadingMap?.connectToParentLoading);
+  const { handleMutation, Loading } = useHandleMutation();
   const [connectToParent] = useConnectToParentMutation();
   const dispatch = useDispatch()
 
@@ -91,18 +90,18 @@ export default function ConnectToParentScreen({ }) {
             </Text>
 
             <TouchableOpacity activeOpacity={0.9} style={{ marginTop: 14 }} onPress={async () => {
+
               let res = await handleMutation({
                 apiFunc: connectToParent,
-                params: { inviteCode: "GPCF8105S" },
-                label: "connectToParentLoading",
+                params: { inviteCode: "8NZDPWI6X" },
               });
 
             }}>
               <LinearGradient
                 colors={["#007BFF", "#00C851"]}
-                style={[styles.connectBtn, (loading) && { opacity: 0.6 }]}
+                style={[styles.connectBtn, (Loading) && { opacity: 0.6 }]}
               >
-                {loading ? (
+                {Loading ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
                   <Text style={styles.connectText}>Connect Now</Text>

@@ -21,8 +21,7 @@ import Header from "../components/Login/Header";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 export default function VerifyOtpScreen({ route }) {
   const [verifyOtp] = useVerifyOtpMutation();
-  const handleMutation = useHandleMutation();
-  const loading = useSelector(state => state.alert.loadingMap.sendOtpLoading);
+  const { handleMutation, Loading } = useHandleMutation();
   const { email } = route.params;
 
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
@@ -75,7 +74,7 @@ export default function VerifyOtpScreen({ route }) {
 
               {/* Verify Button */}
               <TouchableOpacity style={{ marginTop: 20 }}
-                disabled={loading}
+                disabled={Loading}
                 activeOpacity={0.7}
                 onPress={
                   async () => {
@@ -104,7 +103,7 @@ export default function VerifyOtpScreen({ route }) {
 
                 <LinearGradient colors={["#007BFF", "#00C851"]} style={styles.button}>
                   {
-                    loading ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.buttonText}>Verify</Text>
+                    Loading ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.buttonText}>Verify</Text>
                   }
 
                 </LinearGradient>

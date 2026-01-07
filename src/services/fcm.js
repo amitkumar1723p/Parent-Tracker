@@ -1,6 +1,6 @@
 import messaging from "@react-native-firebase/messaging";
 
-export async function getFcmToken() {
+export default async function getFcmToken() {
     const authStatus = await messaging().requestPermission();
     const enabled =
         authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
@@ -13,3 +13,7 @@ export async function getFcmToken() {
 
     return token;
 }
+
+
+
+

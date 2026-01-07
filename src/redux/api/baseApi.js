@@ -5,10 +5,11 @@ import { getToken } from '../../utils/keychainStorage';
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: fetchBaseQuery({
-    baseUrl: 'http://10.126.247.12:4000', // ✅ Replace this
+    baseUrl: 'http://10.200.254.12:4000', // ✅ Replace this
+
+
 
     // credentials: 'include', // ⬅️ enable cookies if needed
-
     prepareHeaders: async headers => {
       const token = await getToken();
       if (token) headers.set('Authorization', `Bearer ${token}`);
@@ -17,6 +18,13 @@ export const baseApi = createApi({
       return headers;
     },
   }),
-  // tagTypes: ['User', 'Post', 'Visit', 'Bid', 'Favourite'],
+
+  tagTypes: ['Notifications'],
   endpoints: () => ({}),
 });
+
+
+
+
+
+

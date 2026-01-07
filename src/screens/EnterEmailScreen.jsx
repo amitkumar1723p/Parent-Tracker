@@ -24,7 +24,7 @@ import { clearLoadingKey } from "../redux/slices/alertSlice";
 export default function EnterEmailScreen() {
   const [email, setEmail] = useState("");
   const [sendOtp] = useSendOtpMutation();
-  const handleMutation = useHandleMutation();
+  const { handleMutation, Loading } = useHandleMutation();
   const insets = useSafeAreaInsets();
   const loading = useSelector(state => state?.alert?.loadingMap?.sendOtpLoading);
 
@@ -90,7 +90,7 @@ export default function EnterEmailScreen() {
               </View>
 
               <TouchableOpacity
-                disabled={loading || !email}
+                disabled={Loading || !email}
                 onPress={
                   async () => {
                     let res = await handleMutation({
@@ -98,7 +98,7 @@ export default function EnterEmailScreen() {
                       params: { email },
                       label: "sendOtpLoading",
                     });
-                    if (res.status) {
+                    if (res?.status) {
                       navigate("VerifyOtp", { email });
                     }
                   }}
@@ -107,9 +107,9 @@ export default function EnterEmailScreen() {
               >
                 <LinearGradient
                   colors={["#007BFF", "#00C851"]}
-                  style={[styles.button, (loading || !email) && { opacity: 0.6 }]}
+                  style={[styles.button, (Loading || !email) && { opacity: 0.6 }]}
                 >
-                  {loading ? (
+                  {Loading ? (
                     <ActivityIndicator size="small" color="#fff" />
                   ) : (
                     <Text style={styles.buttonText}>Send OTP</Text>

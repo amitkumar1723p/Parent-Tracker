@@ -63,10 +63,20 @@ export default function ParentDashboardScreen() {
             </View>
           </View>
           <View style={{ flexDirection: "row" }}>
-            <TouchableOpacity style={styles.iconBtn}>
+            <TouchableOpacity style={styles.iconBtn}
+              onPress={() => {
+                navigate('notificaton-screen')
+              }}
+
+            >
               <Ionicons name="notifications-outline" size={22} color="#222" />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.iconBtn}>
+            <TouchableOpacity style={styles.iconBtn}
+
+              onPress={() => {
+                navigate('notificaton-screen')
+              }}
+            >
               <Ionicons name="settings-outline" size={22} color="#222" />
             </TouchableOpacity>
           </View>
