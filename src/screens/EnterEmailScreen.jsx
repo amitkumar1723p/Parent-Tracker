@@ -26,8 +26,6 @@ export default function EnterEmailScreen() {
   const [sendOtp] = useSendOtpMutation();
   const { handleMutation, Loading } = useHandleMutation();
   const insets = useSafeAreaInsets();
-  const loading = useSelector(state => state?.alert?.loadingMap?.sendOtpLoading);
-
   const [userData, setUserData] = useState(null); // ⭐ ADDED
   const dispatch = useDispatch()
   // ⭐ Google Init

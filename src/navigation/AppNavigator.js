@@ -99,7 +99,7 @@ const AppNavigator = () => {
     const checkAuth = async () => {
       const auth = await getAuth();
 
-      if (auth?.token && auth?.user?.role) {
+      if (auth?.tokens?.accessToken && auth?.user?.role) {
         setUserRole(auth.user.role);
       } else {
         setUserRole("auth");
@@ -155,7 +155,7 @@ const AppNavigator = () => {
 
   // useEffect(() => {
   //   const unsubscribe = messaging().onMessage(async remoteMessage => {
-  //     console.log("🔥 Foreground notification:", remoteMessage);
+
 
   //     const newNotification = {
   //       _id: remoteMessage.messageId || Date.now().toString(),
@@ -242,7 +242,7 @@ const AppNavigator = () => {
         {/* 🔵 AUTH FLOW ONLY WHEN userRole = auth */}
         {userRole === "auth" && (
           <>
-            <Stack.Screen name="onboarding" component={OnboardingScreen} />
+            <Stack.Screen name="C" component={OnboardingScreen} />
             <Stack.Screen name="login" component={Login} />
             <Stack.Screen name="EnterEmail" component={EnterEmailScreen} />
             <Stack.Screen name="VerifyOtp" component={VerifyOtpScreen} />
@@ -254,7 +254,7 @@ const AppNavigator = () => {
         {/* 🟢 PARENT FLOW */}
         {userRole === "parent" && (
           <>
-            <Stack.Screen name="approve-connection" component={ApproveConnectionScreen} />
+
             <Stack.Screen name="parent-dashboard" component={ParentTabs} />
             <Stack.Screen name="add-invite" component={AddInviteScreen} />
             <Stack.Screen
@@ -270,8 +270,9 @@ const AppNavigator = () => {
                   color: "#000",
                 },
               }}
-            />
 
+            />
+            <Stack.Screen name="approve-connection" component={ApproveConnectionScreen} />
             <Stack.Screen name="notificaton-screen" component={NotificaitonScreen} />
 
 

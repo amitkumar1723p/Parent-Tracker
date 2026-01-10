@@ -1,14 +1,25 @@
 import * as Keychain from 'react-native-keychain';
 
-export const storeToken = async token => {
-  await Keychain.setGenericPassword('auth', token);
+export const storeTokens = async (accessToken, refreshToken) => {
+  await Keychain.setGenericPassword(
+    'auth',
+    JSON.stringify({ accessToken, refreshToken })
+  );
 };
 
-export const getToken = async () => {
+export const getTokens = async () => {
   const credentials = await Keychain.getGenericPassword();
-  return credentials ? credentials.password : null;
+
+  console.log(credentials, "credentials")
+  if (!credentials) return null;
+  return JSON.parse(credentials.password);
 };
 
-export const removeToken = async () => {
+export const getAccessToken = async () => {
+  const tokens = await getTokens();
+  return tokens?.accessToken || null;
+};
+
+export const removeTokens = async () => {
   await Keychain.resetGenericPassword();
 };

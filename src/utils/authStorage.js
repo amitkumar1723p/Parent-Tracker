@@ -1,6 +1,6 @@
 // src/utils/authStorage.js
 
-import { getToken, removeToken, storeToken } from "./keychainStorage";
+import { storeTokens, storeToken, removeTokens, getTokens } from "./keychainStorage";
 import mmkvStorage from "./mmkvstorage";
 
 const USER_KEY = "user";
@@ -22,13 +22,13 @@ console.log(authChangeListeners, "authChangeListeners", authChangeListeners)
 // ----------------------------
 // 🔐 SAVE AUTH DATA
 // ----------------------------
-export async function saveAuth(token, user) {
+export async function saveAuth({ accessToken, refreshToken, user }) {
   try {
-    await storeToken(token);             // Save token securely
-    mmkvStorage.setItem(USER_KEY, user); // Save user fast in MMKV
-    console.log("run ......... triggerAuthChanged")
-    triggerAuthChanged(); // 🧠 Notify AppNavigator
+    await storeTokens(accessToken, refreshToken);
+    mmkvStorage.setItem(USER_KEY, user);
+    triggerAuthChanged();;
     return true;
+
   } catch (e) {
     console.log("saveAuth error:", e);
     return false;
@@ -42,11 +42,11 @@ export async function getAuth() {
   try {
     console.log("getAuth .................");
 
-    const token = await getToken();
+    const tokens = await getTokens();
     const user = mmkvStorage.getItem(USER_KEY);
+    return { tokens, user };
 
 
-    return { token, user };
   } catch (e) {
     console.log("getAuth error:", e);
     return { token: null, user: null };
@@ -58,8 +58,9 @@ export async function getAuth() {
 // ----------------------------
 export async function removeAuth() {
   try {
-    await removeToken();                    // remove secure token
-    mmkvStorage.removeItem(USER_KEY);       // remove user
+    await removeTokens();
+    mmkvStorage.removeItem(USER_KEY);
+    triggerAuthChanged();
     return true;
   } catch (e) {
     console.log("removeAuth error:", e);

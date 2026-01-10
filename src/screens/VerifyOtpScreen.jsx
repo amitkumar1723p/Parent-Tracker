@@ -86,7 +86,7 @@ export default function VerifyOtpScreen({ route }) {
 
                     if (res.status) {
                       if (res.AuthenticationToken) {
-                        await saveAuth(res.AuthenticationToken, res.user);
+                        await saveAuth({ accessToken: res.AuthenticationToken, refreshToken: res.refreshToken, user: res.user });
                       }
                       else {
                         navigate("CompleteProfile", { email })

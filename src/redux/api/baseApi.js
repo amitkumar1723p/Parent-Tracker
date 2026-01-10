@@ -1,6 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { getTokens, storeTokens, removeTokens } from '../../utils/keychainStorage';
 import { navigate } from '../../navigation/NavigationService';
+import { removeAuth } from '../../utils/authStorage';
 
 let isRefreshing = false;
 let queue = [];
@@ -14,11 +15,12 @@ const processQueue = (error, token = null) => {
  * 🔥 RAW BASE QUERY (DO NOT TOUCH)
  */
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: 'http://10.181.188.12:4000',
+  baseUrl: 'http://10.100.1.12:4000',
 
   prepareHeaders: async headers => {
     try {
       const tokens = await getTokens();
+      console.log(tokens, "tokens")
 
       if (tokens?.accessToken) {
         headers.set('Authorization', `Bearer ${tokens.accessToken}`);
@@ -37,11 +39,11 @@ export const baseApi = createApi({
   reducerPath: 'api',
 
   baseQuery: async (args, api, extraOptions) => {
-    console.log('➡️ API REQUEST:', args);
+    // console.log('➡️ API REQUEST:', args);
 
     let result = await rawBaseQuery(args, api, extraOptions);
 
-    console.log('⬅️ API RESULT:', result);
+    // console.log('⬅️ API RESULT:', result);
 
     /**
      * 🔐 401 HANDLING
@@ -89,12 +91,11 @@ export const baseApi = createApi({
           throw new Error('Refresh failed');
         } catch (err) {
           processQueue(err);
-          await removeTokens();
-          navigate('login');
+
+          await removeAuth()
         }
       } else {
-        await removeTokens();
-        navigate('login');
+        await removeAuth()
       }
     }
 
