@@ -10,7 +10,7 @@ export const storeTokens = async (accessToken, refreshToken) => {
 export const getTokens = async () => {
   const credentials = await Keychain.getGenericPassword();
 
-  console.log(credentials, "credentials")
+
   if (!credentials) return null;
   return JSON.parse(credentials.password);
 };

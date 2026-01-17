@@ -1,25 +1,58 @@
-import notifee from '@notifee/react-native';
+// import notifee from '@notifee/react-native';
 
-export async function showConnectionNotification(remoteMessage) {
-    const { data } = remoteMessage;
+// export async function showConnectionNotification(remoteMessage) {
+//     const { data } = remoteMessage;
 
-    await notifee.displayNotification({
-        title: data.title,
-        body: data.body,
-        android: {
-            channelId: 'requests',
-            pressAction: { id: 'default' },
-            actions: [
-                {
-                    title: '✅ Accept',
-                    pressAction: { id: 'accept' },
-                },
-                {
-                    title: '❌ Reject',
-                    pressAction: { id: 'reject' },
-                },
-            ],
-        },
-        data,
-    });
+//     await notifee.displayNotification({
+//         title: data.title,
+//         body: data.body,
+//         android: {
+//             channelId: 'requests',
+//             pressAction: { id: 'default' },
+//             actions: [
+//                 {
+//                     title: '✅ Accept',
+//                     pressAction: { id: 'accept' },
+//                 },
+//                 {
+//                     title: '❌ Reject',
+//                     pressAction: { id: 'reject' },
+//                 },
+//             ],
+//         },
+//         data,
+//     });
+// }
+
+
+import notifee from "@notifee/react-native";
+
+export default async function showConnectionNotification(remoteMessage) {
+    try {
+        const { data } = remoteMessage;
+
+        console.log("🔥 Showing Notifee Notification:", data);
+
+        await notifee.displayNotification({
+            title: data?.title || "Connection Request",
+            body: data?.body || "New request received",
+            android: {
+                channelId: "requests",
+
+
+                // ✅ IMPORTANT
+                smallIcon: "ic_launcher",
+                pressAction: { id: "default" },
+                actions: [
+                    { title: "✅ Accept", pressAction: { id: "accept" } },
+                    { title: "❌ Reject", pressAction: { id: "reject" } },
+                ],
+            },
+            data,
+        });
+
+        console.log("✅ Notifee notification displayed");
+    } catch (err) {
+        console.log("❌ Notifee display error:", err);
+    }
 }

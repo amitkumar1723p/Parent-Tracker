@@ -2,47 +2,53 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, View } from "react-native";
+import { ActivityIndicator, Alert, View, Text } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
+
 import { getAuth, onAuthChanged } from "../utils/authStorage";
 import { navigationRef } from "./NavigationService";
 
-// Screens
+// Screens (Auth Flow)
 import CompleteProfileScreen from "../screens/CompleteProfileScreen";
 import EnterEmailScreen from "../screens/EnterEmailScreen";
 import Login from "../screens/Login";
 import OnboardingScreen from "../screens/Onboarding/OnboardingScreen";
 import VerifyOtpScreen from "../screens/VerifyOtpScreen";
 
+// Screens (Parent Flow)
 import AddChildScreen from "../screens/AddChildScreen";
 import AddInviteScreen from "../screens/AddInviteScreen";
 import ParentDashboardScreen from "../screens/ParentDashboardScreen";
 
+// Screens (Child Flow)
 import ChildDashboardScreen from "../screens/ChildDashboardScreen";
 import ConnectToParentScreen from "../screens/ConnectToParentScreen";
 import ConnectedSuccessScreen from "../screens/ConnectedSuccessScreen";
-import { Text } from "react-native-svg";
 
-import getFcmToken from '../services/fcm.js';
-import { notificationApi, useSaveFcmTokenMutation } from '../redux/api/notificationApi';
-import messaging from '@react-native-firebase/messaging';
-import NotificaitonScreen from '../screens/NotificationScreen.jsx'
+// Firebase + Notifications
+import getFcmToken from "../services/fcm.js";
+import { notificationApi, useSaveFcmTokenMutation } from "../redux/api/notificationApi";
+import messaging from "@react-native-firebase/messaging";
+import NotificaitonScreen from "../screens/NotificationScreen.jsx";
 import { store } from "../redux/store.js";
-import ApproveConnectionScreen from '../screens/ApproveConnectionScreen.jsx'
-import showConnectionNotification from '../services/showConnectionNotification.js'
-import createChannels from '../services/notificationChannels.js'
+import ApproveConnectionScreen from "../screens/ApproveConnectionScreen.jsx";
+import showConnectionNotification from "../services/showConnectionNotification.js";
+import createChannels from "../services/notificationChannels.js";
+import notifee, { EventType } from "@notifee/react-native";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-
-
-// ---------------- PARENT TABS ----------------
+// ====================================================
+// ✅ PARENT BOTTOM TABS NAVIGATION
+// ====================================================
 function ParentTabs() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+
+        // ✅ Tab bar UI customization
         tabBarShowLabel: true,
         tabBarStyle: { backgroundColor: "#fff" },
         tabBarLabelStyle: {
@@ -50,8 +56,11 @@ function ParentTabs() {
           fontSize: 12,
           color: "#000",
         },
+
+        // ✅ Tab icons based on route name
         tabBarIcon: ({ focused, color }) => {
           let iconName;
+
           if (route.name === "Home") iconName = focused ? "home" : "home-outline";
           else if (route.name === "History") iconName = focused ? "time" : "time-outline";
           else if (route.name === "Geofencing") iconName = focused ? "map" : "map-outline";
@@ -59,10 +68,13 @@ function ParentTabs() {
 
           return <Ionicons name={iconName} size={22} color={color} />;
         },
+
+        // ✅ Active / Inactive colors
         tabBarActiveTintColor: "#007BFF",
         tabBarInactiveTintColor: "#888",
       })}
     >
+      {/* ✅ For now all tabs open same ParentDashboardScreen */}
       <Tab.Screen name="Home" component={ParentDashboardScreen} />
       <Tab.Screen name="History" component={ParentDashboardScreen} />
       <Tab.Screen name="Geofencing" component={ParentDashboardScreen} />
@@ -71,8 +83,9 @@ function ParentTabs() {
   );
 }
 
-
-// ---------------- CHILD TABS (Future Use) ----------------
+// ====================================================
+// ✅ CHILD TABS (Future Use)
+// ====================================================
 function ChildTabs() {
   return (
     <Tab.Navigator screenOptions={{ headerShown: false }}>
@@ -81,150 +94,154 @@ function ChildTabs() {
   );
 }
 
-
-// 🔥 Splash While Checking Auth
+// ====================================================
+// ✅ SPLASH SCREEN (Loader) -> While checking auth
+// ====================================================
 const SplashScreen = () => (
   <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
     <ActivityIndicator size="large" color="#007BFF" />
   </View>
 );
 
-
-// ---------------- APP NAVIGATOR ----------------
+// ====================================================
+// ✅ MAIN APP NAVIGATOR
+// ====================================================
 const AppNavigator = () => {
+  // ✅ userRole decides which flow will load
+  // "auth"   -> onboarding + login flow
+  // "parent" -> parent dashboard flow
+  // "child"  -> child connect/dashboard flow
   const [userRole, setUserRole] = useState(null);
+
+  // ✅ appReady means auth storage is checked once and app can render navigation
   const [appReady, setAppReady] = useState(false);
 
+  // ====================================================
+  // ✅ AUTH CHECK ON APP START
+  // ====================================================
   useEffect(() => {
+    // ✅ checkAuth -> local storage / keychain se auth data nikaalta hai
     const checkAuth = async () => {
       const auth = await getAuth();
 
+      // ✅ If token and role exists -> user logged in
       if (auth?.tokens?.accessToken && auth?.user?.role) {
         setUserRole(auth.user.role);
       } else {
+        // ✅ Otherwise open auth flow
         setUserRole("auth");
       }
+
+      // ✅ auth check complete -> allow app navigation
       setAppReady(true);
     };
 
+    // ✅ If auth changes (login/logout) -> UI re-check
     const handleChange = () => {
       console.log("🔥 Auth changed — updating UI");
       checkAuth();
     };
 
-    onAuthChanged(handleChange); // Listener add
+    // ✅ Listen for auth change event
+    const unsubscribe = onAuthChanged(handleChange);
 
-    checkAuth(); // Initial auth check on app start
+    // ✅ Initial auth check
+    checkAuth();
+
+    // ✅ cleanup listener
+    return () => unsubscribe?.();
   }, []);
 
+  // ====================================================
+  // ✅ FIREBASE / FCM SETUP
+  // ====================================================
 
-
-  //  fire base code ---- start
-
+  // ✅ Mutation to save token in backend
   const [saveFcmToken] = useSaveFcmTokenMutation();
 
-
-  // 🔹 Initial token save
+  // ----------------------------------------------------
+  // ✅ 1) Initial FCM token save (only when logged in)
+  // ----------------------------------------------------
   useEffect(() => {
+    // ✅ If user is not logged in or auth screen -> dont save token
     if (!userRole || userRole === "auth") return;
 
     (async () => {
       const token = await getFcmToken();
+
       if (token) {
+        // ⚠️ This alert shows your token (Debug)
+        Alert.alert(token);
+
+        // ✅ Save FCM token to backend
         saveFcmToken({ token });
       }
     })();
   }, [userRole]);
 
-
-  // 🔹 Token refresh listener
+  // ----------------------------------------------------
+  // ✅ 2) Create notification channels (Android)
+  // ----------------------------------------------------
   useEffect(() => {
+    (async () => {
+      try {
+        // ✅ Create Notifee channels (importance + settings)
+        await createChannels();
+
+        // ✅ Debug: print all channels
+        const channels = await notifee.getChannels();
+        console.log("📌 ALL CHANNELS:", channels);
+      } catch (e) {
+        console.log("❌ getChannels error:", e);
+      }
+    })();
+  }, []);
+
+  // ----------------------------------------------------
+  // ✅ 3) Foreground message listener (App open)
+  // ----------------------------------------------------
+  useEffect(() => {
+    // ✅ When app is in foreground and message arrives
+    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
+      console.log("✅ FOREGROUND REMOTE:", remoteMessage);
+      console.log("✅ FOREGROUND DATA:", remoteMessage?.data);
+
+      // ✅ Show local notification using Notifee
+      // (Custom notification with requestId / childId data)
+      showConnectionNotification(remoteMessage);
+    });
+
+    // ✅ cleanup
+    return unsubscribe;
+  }, []);
+
+  // ----------------------------------------------------
+  // ✅ 4) Token refresh listener (FCM token changes)
+  // ----------------------------------------------------
+  useEffect(() => {
+    // ✅ Only for logged in users
     if (!userRole || userRole === "auth") return;
 
-    const unsubscribe = messaging().onTokenRefresh(async newToken => {
+    const unsubscribe = messaging().onTokenRefresh(async (newToken) => {
+      // ✅ Save updated token to backend
       saveFcmToken({ token: newToken });
     });
 
     return unsubscribe;
   }, [userRole]);
 
-
-
-
-
-
-  // useEffect(() => {
-  //   const unsubscribe = messaging().onMessage(async remoteMessage => {
-
-
-  //     const newNotification = {
-  //       _id: remoteMessage.messageId || Date.now().toString(),
-  //       title: remoteMessage.notification?.title || 'Notification',
-  //       body: remoteMessage.notification?.body || '',
-  //       type: remoteMessage.data?.type || 'GENERAL',
-  //       isRead: false,
-  //       createdAt: new Date().toISOString(),
-  //     };
-
-  //     // 🔥🔥 RTK QUERY CACHE UPDATE (REALTIME)
-  //     store.dispatch(
-  //       notificationApi.util.updateQueryData(
-  //         'getNotifications',
-  //         undefined,
-  //         draft => {
-  //           // newest on top
-  //           draft.notifications.unshift(newNotification);
-  //         }
-  //       )
-  //     );
-
-
-
-  //     // OPTION A: Custom alert
-  //     Alert.alert(
-  //       remoteMessage.notification?.title || "Notification",
-  //       remoteMessage.notification?.body || "",
-  //       [
-  //         {
-  //           text: "Open",
-  //           onPress: () => {
-  //             navigationRef.current?.navigate('approve-connection');
-  //           },
-  //         },
-  //         { text: "Ignore", style: "cancel" },
-  //       ]
-  //     );
-  //   });
-
-  //   return unsubscribe;
-  // }, []);
-
-  useEffect(() => {
-    const unsubscribe = messaging().onMessage(async remoteMessage => {
-      showConnectionNotification(remoteMessage);
-    });
-
-    return unsubscribe;
-  }, []);
-
-
-  useEffect(() => {
-    createChannels();
-  }, []);
-
-  //  fire base code ----- end
-
-  if (!appReady) return <SplashScreen />;
-
-
-
+  // ====================================================
+  // ✅ DEEP LINKING CONFIG
+  // ====================================================
   const linking = {
     prefixes: ["parenttracker://", "https://parenttracker.netlify.app"],
     config: {
       screens: {
-        // Deep link root -> child screen
+        // ✅ root path open -> "child" screen
+        // Example:
+        // parenttracker://
         child: {
-          path: "",  // root path
+          path: "", // root path
           parse: {
             code: (code) => code,
           },
@@ -233,16 +250,65 @@ const AppNavigator = () => {
     },
   };
 
+  // ====================================================
+  // ✅ NOTIFEE CLICK HANDLER (Foreground Notifications)
+  // ====================================================
+  useEffect(() => {
+    // ✅ Detect notification click when app is open (foreground)
+    const unsub = notifee.onForegroundEvent(({ type, detail }) => {
+      const { pressAction, notification } = detail;
 
+      // ✅ If user clicked the notification
+      if (type === EventType.PRESS && pressAction?.id === "default") {
+        // ✅ Navigate to approve screen with payload data
+        navigationRef.current?.navigate("approve-connection", {
+          requestId: notification?.data?.requestId,
+          childId: notification?.data?.childId,
+        });
+      }
+    });
+
+    return unsub;
+  }, []);
+
+  // ====================================================
+  // ✅ NOTIFEE INITIAL NOTIFICATION (Killed state)
+  // ====================================================
+  useEffect(() => {
+    (async () => {
+      // ✅ If app opened from notification (killed/background)
+      const initial = await notifee.getInitialNotification();
+
+      if (initial) {
+        navigationRef.current?.navigate("approve-connection", {
+          requestId: initial.notification?.data?.requestId,
+          childId: initial.notification?.data?.childId,
+        });
+      }
+    })();
+  }, []);
+
+  // ====================================================
+  // ✅ IF APP NOT READY -> SHOW LOADER
+  // ====================================================
+  if (!appReady) return <SplashScreen />;
+
+  // ====================================================
+  // ✅ MAIN NAVIGATION
+  // ====================================================
   return (
-    <NavigationContainer ref={navigationRef} linking={linking} fallback={<Text>Loading...</Text>}>
+    <NavigationContainer
+      ref={navigationRef}
+      linking={linking}
+      fallback={<Text>Loading...</Text>}
+    >
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-
-
-        {/* 🔵 AUTH FLOW ONLY WHEN userRole = auth */}
+        {/* ====================================================
+            🔵 AUTH FLOW (when userRole = auth)
+        ==================================================== */}
         {userRole === "auth" && (
           <>
-            <Stack.Screen name="C" component={OnboardingScreen} />
+            <Stack.Screen name="onboarding" component={OnboardingScreen} />
             <Stack.Screen name="login" component={Login} />
             <Stack.Screen name="EnterEmail" component={EnterEmailScreen} />
             <Stack.Screen name="VerifyOtp" component={VerifyOtpScreen} />
@@ -250,13 +316,16 @@ const AppNavigator = () => {
           </>
         )}
 
-
-        {/* 🟢 PARENT FLOW */}
+        {/* ====================================================
+            🟢 PARENT FLOW (when userRole = parent)
+        ==================================================== */}
         {userRole === "parent" && (
           <>
-
             <Stack.Screen name="parent-dashboard" component={ParentTabs} />
+
+            {/* ✅ Parent invite + child add flow */}
             <Stack.Screen name="add-invite" component={AddInviteScreen} />
+
             <Stack.Screen
               name="add-child-screen"
               component={AddChildScreen}
@@ -270,19 +339,17 @@ const AppNavigator = () => {
                   color: "#000",
                 },
               }}
-
             />
+
+            {/* ✅ Notification flows */}
             <Stack.Screen name="approve-connection" component={ApproveConnectionScreen} />
             <Stack.Screen name="notificaton-screen" component={NotificaitonScreen} />
-
-
-
-
           </>
         )}
 
-
-        {/* 🟠 CHILD FLOW */}
+        {/* ====================================================
+            🟠 CHILD FLOW (when userRole = child)
+        ==================================================== */}
         {userRole === "child" && (
           <>
             <Stack.Screen
@@ -304,8 +371,6 @@ const AppNavigator = () => {
             <Stack.Screen name="child-dashboard" component={ChildDashboardScreen} />
           </>
         )}
-
-
       </Stack.Navigator>
     </NavigationContainer>
   );

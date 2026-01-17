@@ -1,32 +1,41 @@
+
+
+
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { getTokens, storeTokens, removeTokens } from '../../utils/keychainStorage';
-import { navigate } from '../../navigation/NavigationService';
+import { getTokens, storeTokens } from '../../utils/keychainStorage';
 import { removeAuth } from '../../utils/authStorage';
+import { navigate } from '../../navigation/NavigationService';
 
 let isRefreshing = false;
 let queue = [];
 
+/**
+ * 🔁 Resolve / Reject queued requests
+ */
 const processQueue = (error, token = null) => {
-  queue.forEach(p => (error ? p.reject(error) : p.resolve(token)));
+  queue.forEach(p =>
+    error ? p.reject(error) : p.resolve(token)
+  );
   queue = [];
 };
 
 /**
- * 🔥 RAW BASE QUERY (DO NOT TOUCH)
+ * 🔥 RAW BASE QUERY
+ * - Adds accessToken automatically
+ * - BUT allows skipping auth for refresh call
  */
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: 'http://10.100.1.12:4000',
+  baseUrl: 'http://10.241.76.12:4000',
 
-  prepareHeaders: async headers => {
-    try {
-      const tokens = await getTokens();
-      console.log(tokens, "tokens")
+  prepareHeaders: async (headers, { extra }) => {
+    // 🚫 Refresh API → do NOT attach access token
+    if (extra?.skipAuth) {
+      return headers;
+    }
 
-      if (tokens?.accessToken) {
-        headers.set('Authorization', `Bearer ${tokens.accessToken}`);
-      }
-    } catch (e) {
-      console.log('⚠️ getTokens failed (safe ignore)', e);
+    const tokens = await getTokens();
+    if (tokens?.accessToken) {
+      headers.set('Authorization', `Bearer ${tokens.accessToken}`);
     }
 
     headers.set('x-client-type', 'mobile-app');
@@ -39,19 +48,16 @@ export const baseApi = createApi({
   reducerPath: 'api',
 
   baseQuery: async (args, api, extraOptions) => {
-    // console.log('➡️ API REQUEST:', args);
-
     let result = await rawBaseQuery(args, api, extraOptions);
 
-    // console.log('⬅️ API RESULT:', result);
-
-    /**
-     * 🔐 401 HANDLING
-     */
+    // 🔐 HANDLE 401
     if (result?.error?.status === 401) {
       const code = result.error?.data?.code;
 
+      // 🔁 ONLY ACCESS TOKEN EXPIRED
       if (code === 'TOKEN_EXPIRED') {
+
+        // ⏸ Already refreshing → wait
         if (isRefreshing) {
           return new Promise((resolve, reject) => {
             queue.push({ resolve, reject });
@@ -62,22 +68,27 @@ export const baseApi = createApi({
 
         try {
           const tokens = await getTokens();
+          if (!tokens?.refreshToken) {
+            throw new Error('No refresh token');
+          }
 
+          // 🔄 REFRESH CALL (skipAuth = true)
           const refreshRes = await rawBaseQuery(
             {
               url: '/api/auth/v1/refresh',
               method: 'POST',
               headers: {
-                Authorization: `Bearer ${tokens?.refreshToken}`,
+                Authorization: `Bearer ${tokens.refreshToken}`,
               },
             },
-            api,
+            { ...api, extra: { skipAuth: true } },
             extraOptions
           );
 
           isRefreshing = false;
 
           if (refreshRes?.data?.accessToken) {
+            // 💾 Save new access token
             await storeTokens(
               refreshRes.data.accessToken,
               tokens.refreshToken
@@ -85,18 +96,25 @@ export const baseApi = createApi({
 
             processQueue(null, refreshRes.data.accessToken);
 
+            // 🔁 Retry original request
             return rawBaseQuery(args, api, extraOptions);
           }
 
           throw new Error('Refresh failed');
         } catch (err) {
+          console.log('❌ Refresh failed → logout', err);
+
+          isRefreshing = false;
           processQueue(err);
 
-          await removeAuth()
+          await removeAuth();
+
+          return result;
         }
-      } else {
-        await removeAuth()
       }
+
+      // ❌ INVALID TOKEN / USER BLOCKED / REFRESH FAIL
+      await removeAuth();
     }
 
     return result;

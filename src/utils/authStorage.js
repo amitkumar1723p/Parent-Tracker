@@ -16,7 +16,7 @@ export const onAuthChanged = (cb) => {
   authChangeListeners.push(cb);
 };
 
-console.log(authChangeListeners, "authChangeListeners", authChangeListeners)
+
 
 
 // ----------------------------
