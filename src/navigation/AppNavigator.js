@@ -260,6 +260,7 @@ const AppNavigator = () => {
 
       // ✅ If user clicked the notification
       if (type === EventType.PRESS && pressAction?.id === "default") {
+        console.log("notification", notification)
         // ✅ Navigate to approve screen with payload data
         navigationRef.current?.navigate("approve-connection", {
           requestId: notification?.data?.requestId,
@@ -278,7 +279,7 @@ const AppNavigator = () => {
     (async () => {
       // ✅ If app opened from notification (killed/background)
       const initial = await notifee.getInitialNotification();
-
+      console.log(initial, "initial")
       if (initial) {
         navigationRef.current?.navigate("approve-connection", {
           requestId: initial.notification?.data?.requestId,

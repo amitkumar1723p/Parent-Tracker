@@ -11,17 +11,26 @@ import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import Feather from "react-native-vector-icons/Feather";
 import useHandleMutation from "../hooks/useHandleMutation";
 
+// ✅ ADD THIS
+import {
+    useApproveConnectionMutation,
+    useRejectConnectionMutation,
+} from "../redux/api/ParentApi";
+
 const ApproveConnectionScreen = ({ route }) => {
     const request = route?.params; // 👈 request data
-    const { handle, loading } = useHandleMutation();
+    console.log(request, "request")
+    // ✅ SAME EnterEmail style
+    const { handleMutation, Loading } = useHandleMutation();
 
-    // const [approveConnection] = useApproveConnectionMutation();
-    // const [rejectConnection] = useRejectConnectionMutation();
+    // ✅ RTK Mutations
+    const [approveConnection] = useApproveConnectionMutation();
+    const [rejectConnection] = useRejectConnectionMutation();
 
     return (
         <View style={styles.container}>
             {/* Header */}
-            <Text style={styles.title}>Connection Request</Text>
+            <Text style={styles.title}>Connection Request Hello</Text>
             <Text style={styles.subtitle}>
                 A child wants to connect with your SafeTracker account
             </Text>
@@ -51,35 +60,44 @@ const ApproveConnectionScreen = ({ route }) => {
             <View style={styles.actionRow}>
                 {/* Reject */}
                 <TouchableOpacity
-                    disabled={loading}
-                    style={[styles.actionBtn, styles.rejectBtn]}
-                // onPress={() =>
-                //     handle({
-                //         apiFunc: rejectConnection,
-                //         params: { requestId: request?._id },
-                //         customSuccessMsg: "Request rejected",
-                //     })
-                // }
+                    disabled={Loading}
+                    style={[styles.actionBtn, styles.rejectBtn, Loading && { opacity: 0.6 }]}
+                    onPress={async () => {
+                        console.log(request, "request")
+
+                        await handleMutation({
+                            apiFunc: rejectConnection,
+                            params: { childId: request?.childId },
+                            label: "rejectConnectionLoading",
+                            customSuccessMsg: "Request rejected",
+                        });
+                    }}
                 >
-                    <Text style={styles.rejectText}>Reject</Text>
+                    <Text style={styles.rejectText}>
+                        {Loading ? "Please wait..." : "Reject"}
+                    </Text>
                 </TouchableOpacity>
 
                 {/* Approve */}
                 <TouchableOpacity
-                    disabled={loading}
-                // onPress={() =>
-                //     handle({
-                //         apiFunc: approveConnection,
-                //         params: { requestId: request?._id },
-                //         customSuccessMsg: "Child connected successfully",
-                //     })
-                // }
+                    disabled={Loading}
+                    onPress={async () => {
+
+                        console.log(request, "request")
+                        await handleMutation({
+                            apiFunc: approveConnection,
+                            params: { childId: request?.childId },
+                            label: "approveConnectionLoading",
+                            customSuccessMsg: "Child connected successfully",
+                        });
+                    }}
+                    activeOpacity={0.7}
                 >
                     <LinearGradient
                         colors={["#00C851", "#007E33"]}
-                        style={styles.approveBtn}
+                        style={[styles.approveBtn, Loading && { opacity: 0.6 }]}
                     >
-                        {loading ? (
+                        {Loading ? (
                             <ActivityIndicator color="#fff" />
                         ) : (
                             <Text style={styles.approveText}>Approve</Text>
@@ -180,3 +198,4 @@ const styles = StyleSheet.create({
         fontFamily: "Roboto-SemiBold",
     },
 });
+

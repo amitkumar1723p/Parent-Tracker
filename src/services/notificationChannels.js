@@ -10,7 +10,7 @@ export default async function createChannels() {
             importance: AndroidImportance.HIGH, // ✅ FIX
         });
 
-        console.log("✅ Channel created:", channelId);
+        //  console.log("✅ Channel created:", channelId);
         return channelId;
     } catch (e) {
         console.log("❌ createChannel error:", e);

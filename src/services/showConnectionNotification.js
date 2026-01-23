@@ -31,7 +31,7 @@ export default async function showConnectionNotification(remoteMessage) {
     try {
         const { data } = remoteMessage;
 
-        console.log("🔥 Showing Notifee Notification:", data);
+
 
         await notifee.displayNotification({
             title: data?.title || "Connection Request",
@@ -44,14 +44,20 @@ export default async function showConnectionNotification(remoteMessage) {
                 smallIcon: "ic_launcher",
                 pressAction: { id: "default" },
                 actions: [
-                    { title: "✅ Accept", pressAction: { id: "accept" } },
-                    { title: "❌ Reject", pressAction: { id: "reject" } },
+                    {
+                        title: "✅ ACCEPT",
+                        pressAction: { id: "accept", launchActivity: "default" },
+                    },
+                    {
+                        title: "❌ REJECT",
+                        pressAction: { id: "reject", launchActivity: "default" },
+                    },
                 ],
             },
             data,
         });
 
-        console.log("✅ Notifee notification displayed");
+
     } catch (err) {
         console.log("❌ Notifee display error:", err);
     }

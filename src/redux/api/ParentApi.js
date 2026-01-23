@@ -21,8 +21,8 @@ export const childApi = baseApi.injectEndpoints({
     }),
 });
 export const {
-    useapproveConnectionMutation,
-    userejectConnectionMutation,
+    useApproveConnectionMutation,
+    useRejectConnectionMutation,
 } = childApi;
 
 
