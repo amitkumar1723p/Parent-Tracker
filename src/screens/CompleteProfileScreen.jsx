@@ -269,7 +269,7 @@ export default function CompleteProfileScreen() {
                   source={
                     userProfilePhoto
                       ? { uri: userProfilePhoto }
-                      : require("../../assets/images/amit.jpg") /* add a 120x120 placeholder in assets */
+                      : "" // require("../../assets/images/amit.jpg") /* add a 120x120 placeholder in assets */
                   }
                   style={styles.avatarImg}
                 />

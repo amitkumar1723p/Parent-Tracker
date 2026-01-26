@@ -132,6 +132,9 @@ export default function ConnectToParentScreen({ }) {
             <TouchableOpacity
               activeOpacity={0.9}
               style={{ marginTop: 14, alignSelf: "center" }}
+              onPress={() => {
+                navigate('child-dashboard')
+              }}
             >
               <View style={styles.qrBtn}>
                 <Feather name="camera" size={18} color="#222" />

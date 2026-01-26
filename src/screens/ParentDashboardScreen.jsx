@@ -13,37 +13,63 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { navigate } from "../navigation/NavigationService";
 import Feather from "react-native-vector-icons/Feather";
 import Ionicons from "react-native-vector-icons/Ionicons";
-
+import { useGetParentChildrenQuery } from '../redux/api/childApi'
+import { useDispatch } from "react-redux";
+import { pushAlert } from "../redux/slices/alertSlice";
+import ChildCardRow from '../components/ParentDasboard/ChildCardRow'
+import { getUser } from "../utils/authStorage";
+import { useParentChildrenLive } from '../hooks/useParentChildrenLive'
 export default function ParentDashboardScreen() {
-  const children = [
-    {
-      id: 1,
-      name: "Sarah",
-      location: "Lincoln Elementary School",
-      battery: "85%",
-      status: "safe",
-      time: "2 min ago",
-      img: "https://randomuser.me/api/portraits/lego/5.jpg",
-    },
-    {
-      id: 2,
-      name: "Alex",
-      location: "Soccer Field",
-      battery: "62%",
-      status: "moving",
-      time: "5 min ago",
-      img: "https://randomuser.me/api/portraits/lego/2.jpg",
-    },
-    {
-      id: 3,
-      name: "Emma",
-      location: "Home",
-      battery: "91%",
-      status: "safe",
-      time: "1 min ago",
-      img: "https://randomuser.me/api/portraits/lego/3.jpg",
-    },
-  ];
+  // const children = [
+  //   {
+  //     id: 1,
+  //     name: "Sarah",
+  //     location: "Lincoln Elementary School",
+  //     battery: "85%",
+  //     status: "safe",
+  //     time: "2 min ago",
+  //     img: "https://randomuser.me/api/portraits/lego/5.jpg",
+  //   },
+  //   {
+  //     id: 2,
+  //     name: "Alex",
+  //     location: "Soccer Field",
+  //     battery: "62%",
+  //     status: "moving",
+  //     time: "5 min ago",
+  //     img: "https://randomuser.me/api/portraits/lego/2.jpg",
+  //   },
+  //   {
+  //     id: 3,
+  //     name: "Emma",
+  //     location: "Home",
+  //     battery: "91%",
+  //     status: "safe",
+  //     time: "1 min ago",
+  //     img: "https://randomuser.me/api/portraits/lego/3.jpg",
+  //   },
+  // ];
+
+  const { data, isLoading, isError, error } = useGetParentChildrenQuery();
+
+  // const initialChildren = data?.children || [];
+
+  // const { childrenList } = useParentChildrenLive({
+  //   parentId,
+  //   initialChildren,
+  // });
+
+  const initialChildren = data?.children || [];
+  const parentId = data?.parentId || '';
+  const user = getUser()
+  console.log(user, "user")
+  console.log(data, "data")
+  const { childrenList } = useParentChildrenLive({
+    parentId,
+    initialChildren,
+  });
+
+  console.log(initialChildren, "children")
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -136,7 +162,7 @@ export default function ParentDashboardScreen() {
             </TouchableOpacity>
           </View>
 
-          {children.map((child) => (
+          {/* {children.map((child) => (
             <View key={child.id} style={styles.childRow}>
               <Image source={{ uri: child.img }} style={styles.childAvatar} />
               <View style={{ flex: 1, marginLeft: 10 }}>
@@ -168,7 +194,30 @@ export default function ParentDashboardScreen() {
               </View>
               <Text style={styles.childTime}>{child.time}</Text>
             </View>
-          ))}
+          ))} */}
+
+
+
+          {isLoading ? (
+            <Text style={{ marginTop: 12, color: "#666", fontFamily: "Roboto-Regular" }}>
+              Loading children...
+            </Text>
+          ) : initialChildren.length === 0 ? (
+            <Text style={{ marginTop: 12, color: "#666", fontFamily: "Roboto-Regular" }}>
+              No children connected yet
+            </Text>
+          ) : (
+            childrenList.map((child) => (
+              <ChildCardRow key={child._id} child={child} />
+            ))
+          )}
+
+
+
+
+
+
+
         </View>
 
         {/* Quick Actions */}

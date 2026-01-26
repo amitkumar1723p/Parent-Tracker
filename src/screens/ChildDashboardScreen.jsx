@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
 
   View,
@@ -14,159 +14,174 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Feather from "react-native-vector-icons/Feather";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
-
+import { useSendChildLiveLocationMutation } from "../redux/api/childApi";
+import { startChildLocationTracking } from "../services/locationSender";
 export default function ChildDashboardScreen() {
   const [locationSharing, setLocationSharing] = useState(true);
+  const [sendChildLiveLocation] = useSendChildLiveLocationMutation();
+  useEffect(() => {
+    if (!locationSharing) return;
+
+    const stop = startChildLocationTracking({
+      sendFn: (payload) => sendChildLiveLocation(payload).unwrap(),
+      intervalMs: 8000,
+    });
+
+    return () => stop();
+  }, [locationSharing]);
+
+
 
   return (
     <SafeAreaView style={styles.safe}>
 
 
-    <LinearGradient
-      colors={['#f0fdf4', '#eff6ff']} // from-green-50 → to-blue-50
-      start={{ x: 0, y: 0 }}          // top-left
-      end={{ x: 1, y: 1 }}            // bottom-right (to-br)
-      style={styles.gradient}
-    >
-
-
-
-
-
-      <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}
-        showsVerticalScrollIndicator={false}
+      <LinearGradient
+        colors={['#f0fdf4', '#eff6ff']} // from-green-50 → to-blue-50
+        start={{ x: 0, y: 0 }}          // top-left
+        end={{ x: 1, y: 1 }}            // bottom-right (to-br)
+        style={styles.gradient}
       >
 
-        {/* Header */}
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.greeting}>Hi Sarah! 👋</Text>
-            <Text style={styles.subtitle}>Stay safe and connected</Text>
-          </View>
-          <Image
-            source={{
-              uri: "https://randomuser.me/api/portraits/lego/1.jpg",
-            }}
-            style={styles.avatar}
-          />
-        </View>
 
-        {/* Location Sharing */}
-        <View style={styles.card}>
-          <Feather
-            name="map-pin"
-            size={32}
-            color="#28A745"
-            style={{ alignSelf: "center", marginBottom: 10 }}
-          />
-          <Text style={styles.cardTitle}>Location Sharing</Text>
-          <Text style={styles.cardDesc}>
-            Your parents can see where you are and keep you safe
-          </Text>
 
-          <Switch
-            value={locationSharing}
-            onValueChange={setLocationSharing}
-            thumbColor="#fff"
-            trackColor={{ false: "#ddd", true: "#28A745" }}
-            style={{ marginTop: 12 }}
-          />
 
-          {locationSharing && (
-            <View style={styles.locationStatus}>
-              <Text style={styles.statusDot}>●</Text>
-              <Text style={styles.statusText}>
-                Currently at: <Text style={{
 
-                  // fontWeight: "700"
+        <ScrollView
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}
+          showsVerticalScrollIndicator={false}
+        >
 
-                    fontFamily:"Roboto-Bold"}}>Home</Text>
-              </Text>
+          {/* Header */}
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.greeting}>Hi Sarah! 👋</Text>
+              <Text style={styles.subtitle}>Stay safe and connected</Text>
             </View>
-          )}
-        </View>
-
-        {/* Emergency Help */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Emergency Help</Text>
-          <Text style={styles.cardDesc}>
-            Press this button if you need help or feel unsafe. Your parents will
-            be notified immediately.
-          </Text>
-          <TouchableOpacity activeOpacity={0.9} style={styles.sosButton}>
-            <MaterialIcons name="sos" size={40} color="#fff" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Connected Parent */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Connected Parent</Text>
-          <View style={styles.parentRow}>
             <Image
               source={{
-                uri: "https://randomuser.me/api/portraits/women/65.jpg",
+                uri: "https://randomuser.me/api/portraits/lego/1.jpg",
               }}
-              style={styles.parentAvatar}
+              style={styles.avatar}
             />
-            <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={styles.parentName}>Sarah Johnson</Text>
-              <Text style={styles.parentRole}>Your Parent</Text>
-              <Text style={styles.connected}>● Connected</Text>
+          </View>
+
+          {/* Location Sharing */}
+          <View style={styles.card}>
+            <Feather
+              name="map-pin"
+              size={32}
+              color="#28A745"
+              style={{ alignSelf: "center", marginBottom: 10 }}
+            />
+            <Text style={styles.cardTitle}>Location Sharing</Text>
+            <Text style={styles.cardDesc}>
+              Your parents can see where you are and keep you safe
+            </Text>
+
+            <Switch
+              value={locationSharing}
+              onValueChange={setLocationSharing}
+              thumbColor="#fff"
+              trackColor={{ false: "#ddd", true: "#28A745" }}
+              style={{ marginTop: 12 }}
+            />
+
+            {locationSharing && (
+              <View style={styles.locationStatus}>
+                <Text style={styles.statusDot}>●</Text>
+                <Text style={styles.statusText}>
+                  Currently at: <Text style={{
+
+                    // fontWeight: "700"
+
+                    fontFamily: "Roboto-Bold"
+                  }}>Home</Text>
+                </Text>
+              </View>
+            )}
+          </View>
+
+          {/* Emergency Help */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Emergency Help</Text>
+            <Text style={styles.cardDesc}>
+              Press this button if you need help or feel unsafe. Your parents will
+              be notified immediately.
+            </Text>
+            <TouchableOpacity activeOpacity={0.9} style={styles.sosButton}>
+              <MaterialIcons name="sos" size={40} color="#fff" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Connected Parent */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Connected Parent</Text>
+            <View style={styles.parentRow}>
+              <Image
+                source={{
+                  uri: "https://randomuser.me/api/portraits/women/65.jpg",
+                }}
+                style={styles.parentAvatar}
+              />
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={styles.parentName}>Sarah Johnson</Text>
+                <Text style={styles.parentRole}>Your Parent</Text>
+                <Text style={styles.connected}>● Connected</Text>
+              </View>
+              <View style={styles.protectedBadge}>
+                <Feather name="shield" size={16} color="#28A745" />
+                <Text style={styles.protectedText}>Protected</Text>
+              </View>
             </View>
-            <View style={styles.protectedBadge}>
-              <Feather name="shield" size={16} color="#28A745" />
-              <Text style={styles.protectedText}>Protected</Text>
+          </View>
+
+          {/* Safety Tips */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Safety Tips 💡</Text>
+
+            <View style={styles.tipRow}>
+              <Feather name="navigation" size={18} color="#007BFF" />
+              <Text style={styles.tipText}>
+                Always tell your parents where you’re going
+              </Text>
+            </View>
+
+            <View style={styles.tipRow}>
+              <AntDesign name="enviromento" size={18} color="#28A745" />
+              <Text style={styles.tipText}>
+                Stay in safe areas that your parents know about
+              </Text>
+            </View>
+
+            <View style={styles.tipRow}>
+              <MaterialIcons name="sos" size={18} color="#FF4444" />
+              <Text style={styles.tipText}>
+                Use the SOS button if you ever feel scared or need help
+              </Text>
             </View>
           </View>
-        </View>
 
-        {/* Safety Tips */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Safety Tips 💡</Text>
-
-          <View style={styles.tipRow}>
-            <Feather name="navigation" size={18} color="#007BFF" />
-            <Text style={styles.tipText}>
-              Always tell your parents where you’re going
+          {/* Phone Battery */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Phone Battery</Text>
+            <Text style={styles.cardDesc}>
+              Keep your phone charged for safety
             </Text>
+
+            <View style={styles.batteryRow}>
+              <Text style={styles.batteryPercent}>85%</Text>
+              <Text style={styles.batteryStatus}>Good level</Text>
+            </View>
+
+            <View style={styles.batteryRow}>
+              <Feather name="map" size={16} color="#28A745" />
+              <Text style={styles.locationActive}>Location Services Active</Text>
+            </View>
           </View>
+        </ScrollView>
 
-          <View style={styles.tipRow}>
-            <AntDesign name="enviromento" size={18} color="#28A745" />
-            <Text style={styles.tipText}>
-              Stay in safe areas that your parents know about
-            </Text>
-          </View>
-
-          <View style={styles.tipRow}>
-            <MaterialIcons name="sos" size={18} color="#FF4444" />
-            <Text style={styles.tipText}>
-              Use the SOS button if you ever feel scared or need help
-            </Text>
-          </View>
-        </View>
-
-        {/* Phone Battery */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Phone Battery</Text>
-          <Text style={styles.cardDesc}>
-            Keep your phone charged for safety
-          </Text>
-
-          <View style={styles.batteryRow}>
-            <Text style={styles.batteryPercent}>85%</Text>
-            <Text style={styles.batteryStatus}>Good level</Text>
-          </View>
-
-          <View style={styles.batteryRow}>
-            <Feather name="map" size={16} color="#28A745" />
-            <Text style={styles.locationActive}>Location Services Active</Text>
-          </View>
-        </View>
-      </ScrollView>
-
-</LinearGradient>
+      </LinearGradient>
 
     </SafeAreaView>
   );
@@ -176,11 +191,11 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F9FAFB" },
 
 
- gradient :{
- flex: 1,
+  gradient: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
- } ,
+  },
   // safe: { flex: 1, backgroundColor: "red" },
 
   /* Header */
@@ -190,12 +205,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 16,
   },
-  greeting: { fontSize: 18,
+  greeting: {
+    fontSize: 18,
 
     // fontWeight: "700",
 
-    color: "#111"  , fontFamily:"Roboto-Bold" },
-  subtitle: { fontSize: 13, color: "#666", marginTop: 4  , fontFamily:"Roboto-Regular"},
+    color: "#111", fontFamily: "Roboto-Bold"
+  },
+  subtitle: { fontSize: 13, color: "#666", marginTop: 4, fontFamily: "Roboto-Regular" },
   avatar: { width: 44, height: 44, borderRadius: 22 },
 
   /* Card */
@@ -210,12 +227,14 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 3,
   },
-  cardTitle: { fontSize: 15,
+  cardTitle: {
+    fontSize: 15,
 
     // fontWeight: "700",
 
-    color: "#111" ,fontFamily:"Roboto-Bold" },
-  cardDesc: { fontSize: 13, color: "#666", marginTop: 6, lineHeight: 18  , fontFamily:"Roboto-Regular" },
+    color: "#111", fontFamily: "Roboto-Bold"
+  },
+  cardDesc: { fontSize: 13, color: "#666", marginTop: 6, lineHeight: 18, fontFamily: "Roboto-Regular" },
 
   /* Location Sharing */
   locationStatus: {
@@ -226,8 +245,8 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 10,
   },
-  statusDot: { fontSize: 16, color: "#28A745", marginRight: 6 , fontFamily:"Roboto-Regular" },
-  statusText: { fontSize: 13, color: "#111" , fontFamily:"Roboto-Regular" },
+  statusDot: { fontSize: 16, color: "#28A745", marginRight: 6, fontFamily: "Roboto-Regular" },
+  statusText: { fontSize: 13, color: "#111", fontFamily: "Roboto-Regular" },
 
   /* Emergency Help */
   sosButton: {
@@ -245,14 +264,16 @@ const styles = StyleSheet.create({
   /* Connected Parent */
   parentRow: { flexDirection: "row", alignItems: "center" },
   parentAvatar: { width: 56, height: 56, borderRadius: 14 },
-  parentName: { fontSize: 15,
+  parentName: {
+    fontSize: 15,
 
 
     // fontWeight: "700",
 
-    color: "#111" ,  fontFamily:"Roboto-Bold"},
-  parentRole: { fontSize: 13, color: "#555", marginTop: 2 , fontFamily:"Roboto-Regular" },
-  connected: { fontSize: 12, color: "#28A745", marginTop: 4 ,   fontFamily:"Roboto-Regular" },
+    color: "#111", fontFamily: "Roboto-Bold"
+  },
+  parentRole: { fontSize: 13, color: "#555", marginTop: 2, fontFamily: "Roboto-Regular" },
+  connected: { fontSize: 12, color: "#28A745", marginTop: 4, fontFamily: "Roboto-Regular" },
   protectedBadge: {
     flexDirection: "row",
     backgroundColor: "#E8F8F1",
@@ -266,12 +287,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     // fontWeight: "600",
     color: "#28A745",
-    fontFamily:"Roboto-SemiBold"
+    fontFamily: "Roboto-SemiBold"
   },
 
   /* Safety Tips */
   tipRow: { flexDirection: "row", alignItems: "center", marginTop: 12 },
-  tipText: { marginLeft: 10, fontSize: 13, color: "#444", flex: 1  ,  fontFamily:"Roboto-Regular"  },
+  tipText: { marginLeft: 10, fontSize: 13, color: "#444", flex: 1, fontFamily: "Roboto-Regular" },
 
   /* Battery */
   batteryRow: {
@@ -280,13 +301,15 @@ const styles = StyleSheet.create({
     marginTop: 10,
     justifyContent: "space-between",
   },
-  batteryPercent: { fontSize: 20,
+  batteryPercent: {
+    fontSize: 20,
 
 
     // fontWeight: "700",
-    color: "#111"  ,  fontFamily:"Roboto-Regular" },
-  batteryStatus: { fontSize: 13, color: "#28A745"   ,  fontFamily:"Roboto-Regular"},
-  locationActive: { fontSize: 13, color: "#28A745", marginLeft: 6  ,  fontFamily:"Roboto-Regular"},
+    color: "#111", fontFamily: "Roboto-Regular"
+  },
+  batteryStatus: { fontSize: 13, color: "#28A745", fontFamily: "Roboto-Regular" },
+  locationActive: { fontSize: 13, color: "#28A745", marginLeft: 6, fontFamily: "Roboto-Regular" },
 });
 
 
