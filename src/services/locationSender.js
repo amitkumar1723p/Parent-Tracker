@@ -1,65 +1,54 @@
-import Geolocation from "react-native-geolocation-service";
+import { getLocationSafe } from "./getLocationSafe";
 import DeviceInfo from "react-native-device-info";
+import { requestLocationPermission } from "./locationPermission";
 
-/**
- * ✅ Call this on Child app (after login)
- * Sends location every X seconds to backend
- */
 export function startChildLocationTracking({ sendFn, intervalMs = 8000 }) {
-    let watchId = null;
     let timer = null;
 
     const getBatteryLevelPercent = async () => {
-        const battery = await DeviceInfo.getBatteryLevel(); // 0..1
+        const battery = await DeviceInfo.getBatteryLevel();
         return Math.round(battery * 100);
     };
 
-    const getLocationOnce = () =>
-        new Promise((resolve, reject) => {
-            Geolocation.getCurrentPosition(
-                (pos) => resolve(pos),
-                (err) => reject(err),
-                {
-                    enableHighAccuracy: true,
-                    timeout: 15000,
-                    maximumAge: 2000,
-                }
-            );
-        });
-
     const sendLocation = async () => {
         try {
-            const pos = await getLocationOnce();
+            // ✅ 1) Permission
+            const granted = await requestLocationPermission();
+            if (!granted) return;
+
+
+            // ✅ 2) GPS-safe location
+            const pos = await getLocationSafe();
+            console.log(pos, "Pos")
+
+
             const batteryLevel = await getBatteryLevelPercent();
 
             const payload = {
                 lat: pos.coords.latitude,
                 lng: pos.coords.longitude,
-                speed: pos.coords.speed || 0, // m/s (may be null)
+                speed: pos.coords.speed || 0,
                 heading: pos.coords.heading || 0,
                 accuracy: pos.coords.accuracy || 0,
                 batteryLevel,
                 capturedAt: new Date().toISOString(),
             };
 
-            console.log(payload, "payload")
+            console.log("📍 sending location", payload);
 
-            // ✅ sendFn should call your RTK mutation OR fetch()
             await sendFn(payload);
-        } catch (e) {
-            // ignore errors (permission/timeout)
-            console.log("sendLocation error:", e?.message || e);
+        } catch (err) {
+            console.log("❌ sendLocation skipped:", err?.message);
         }
     };
 
-    // ✅ first hit instantly
+    // 🔥 first hit
     sendLocation();
 
-    // ✅ repeat interval
+    // 🔁 repeat
     timer = setInterval(sendLocation, intervalMs);
 
     return () => {
-        if (watchId != null) Geolocation.clearWatch(watchId);
         if (timer) clearInterval(timer);
     };
 }
