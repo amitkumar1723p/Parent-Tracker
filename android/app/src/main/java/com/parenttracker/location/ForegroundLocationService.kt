@@ -1,130 +1,160 @@
-    package com.parenttracker.location
+package com.parenttracker.location
 
-    import android.app.*
-    import android.content.Intent
-    import android.os.*
-    import androidx.core.app.NotificationCompat
-    import com.google.android.gms.location.*
-    import okhttp3.*
-    import org.json.JSONObject
-    import okhttp3.MediaType.Companion.toMediaType
-    import java.io.IOException
-    class ForegroundLocationService : Service() {
+import android.app.*
+import android.content.Intent
+import android.os.*
+import androidx.core.app.NotificationCompat
+import com.google.android.gms.location.*
+import okhttp3.*
+import org.json.JSONObject
+import okhttp3.MediaType.Companion.toMediaType
+import java.io.IOException
 
-        private lateinit var fusedClient: FusedLocationProviderClient
-        private lateinit var locationCallback: LocationCallback
+class ForegroundLocationService : Service() {
 
-        override fun onCreate() {
-            super.onCreate()
+    private lateinit var fusedClient: FusedLocationProviderClient
+    private lateinit var locationCallback: LocationCallback
+    private val client = OkHttpClient()
 
-            fusedClient = LocationServices.getFusedLocationProviderClient(this)
+    override fun onCreate() {
+        super.onCreate()
 
-            startForeground(
-                101,
-                createNotification("Sharing live location")
-            )
+        println("🔥 ForegroundLocationService CREATED")
 
-            startLocationUpdates()
-        }
+        fusedClient = LocationServices.getFusedLocationProviderClient(this)
 
-        override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-            return START_STICKY // 🔥 auto-restart if killed
-        }
+        startForeground(101, createNotification("Tracking child location..."))
 
-        private fun startLocationUpdates() {
-            val request = LocationRequest.Builder(
-                Priority.PRIORITY_HIGH_ACCURACY,
-                8000L // 8 sec (same as JS)
-            ).build()
+        startLocationUpdates()
+    }
 
-            locationCallback = object : LocationCallback() {
-                override fun onLocationResult(result: LocationResult) {
-                    val loc = result.lastLocation ?: return
-                    sendLocationToBackend(loc)
-                }
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        println("♻️ Service restarted (START_STICKY)")
+        return START_STICKY
+    }
+
+    private fun startLocationUpdates() {
+        val request = LocationRequest.Builder(
+            Priority.PRIORITY_HIGH_ACCURACY,
+            8000L
+        ).build()
+
+        locationCallback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                val loc = result.lastLocation ?: return
+                println("📍 Location: ${loc.latitude}, ${loc.longitude}")
+                sendLocationToBackend(loc)
             }
-
-            fusedClient.requestLocationUpdates(
-                request,
-                locationCallback,
-                Looper.getMainLooper()
-            )
         }
-        private fun getToken(): String? {
+
+        fusedClient.requestLocationUpdates(
+            request,
+            locationCallback,
+            Looper.getMainLooper()
+        )
+    }
+
+    private fun getToken(): String? {
         val prefs = getSharedPreferences("APP_PREFS", MODE_PRIVATE)
         return prefs.getString("AUTH_TOKEN", null)
     }
 
+    private fun sendLocationToBackend(location: android.location.Location) {
+        val token = getToken()
+        println("🔑 Token used in API: $token")
 
-        private fun sendLocationToBackend(location: android.location.Location) {
-            val json = JSONObject().apply {
-                put("lat", location.latitude)
-                put("lng", location.longitude)
-                put("speed", location.speed)
-                put("heading", location.bearing)
-                put("accuracy", location.accuracy)
-                put("batteryLevel", getBatteryLevel())
+        val json = JSONObject().apply {
+            put("lat", location.latitude)
+            put("lng", location.longitude)
+            put("speed", location.speed)
+            put("accuracy", location.accuracy)
+            put("batteryLevel", getBatteryLevel())
+            put("gpsEnabled", isGpsEnabled())
+            put("internetEnabled", isInternetAvailable())
+        }
+
+        println("📡 Payload: $json")
+
+        // ❌ If no internet → save offline
+        if (!isInternetAvailable()) {
+            println("⚠️ No Internet → saving offline")
+            saveOffline(json.toString())
+            return
+        }
+
+        val body = RequestBody.create(
+            "application/json".toMediaType(),
+            json.toString()
+        )
+
+        val req = Request.Builder()
+            .url("https://YOUR_API/child/update-live")
+            .post(body)
+            .addHeader("Authorization", "Bearer ${token ?: ""}")
+            .build()
+
+        client.newCall(req).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                println("❌ API FAILED: ${e.message}")
+                saveOffline(json.toString())
             }
 
-            val body = RequestBody.create(
-                "application/json".toMediaType(),
-                json.toString()
-            )
-
-    val token = getToken()
-            val req = Request.Builder()
-                .url("https://10.175.222.12/child/update-live")
-                .post(body)
-                .addHeader("Authorization", "Bearer ${token ?: ""}")
-                .build()
-
-        OkHttpClient().newCall(req).enqueue(object : Callback {
-        override fun onFailure(call: Call, e: IOException) {
-            e.printStackTrace()
-        }
-
-
-
-        override fun onResponse(call: Call, response: Response) {
-            response.close()
-        }
-    })
-
-
-
-
-        }
-
-        private fun getBatteryLevel(): Int {
-            val bm = getSystemService(BATTERY_SERVICE) as BatteryManager
-            return bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        }
-
-        private fun createNotification(text: String): Notification {
-            val channelId = "location_channel"
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val channel = NotificationChannel(
-                    channelId,
-                    "Location Tracking",
-                    NotificationManager.IMPORTANCE_LOW
-                )
-                getSystemService(NotificationManager::class.java)
-                    .createNotificationChannel(channel)
+            override fun onResponse(call: Call, response: Response) {
+                println("✅ API SUCCESS")
+                response.close()
             }
-
-            return NotificationCompat.Builder(this, channelId)
-                .setContentTitle("FastResponse")
-                .setContentText(text)
-                .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-                .setOngoing(true)
-                .build()
-        }
-
-        override fun onDestroy() {
-            fusedClient.removeLocationUpdates(locationCallback)
-            super.onDestroy()
-        }
-
-        override fun onBind(intent: Intent?) = null
+        })
     }
+
+    private fun getBatteryLevel(): Int {
+        val bm = getSystemService(BATTERY_SERVICE) as BatteryManager
+        return bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+    }
+
+    private fun isGpsEnabled(): Boolean {
+        val lm = getSystemService(LOCATION_SERVICE) as android.location.LocationManager
+        return lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)
+    }
+
+    private fun isInternetAvailable(): Boolean {
+        val cm = getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        val network = cm.activeNetworkInfo
+        return network != null && network.isConnected
+    }
+
+    private fun saveOffline(data: String) {
+        val prefs = getSharedPreferences("OFFLINE_LOC", MODE_PRIVATE)
+        val old = prefs.getString("QUEUE", "") ?: ""
+        prefs.edit().putString("QUEUE", old + "\n" + data).apply()
+        println("💾 Location saved offline")
+    }
+
+    private fun createNotification(text: String): Notification {
+        val channelId = "location_channel"
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                "Location Tracking",
+                NotificationManager.IMPORTANCE_LOW
+            )
+            getSystemService(NotificationManager::class.java)
+                .createNotificationChannel(channel)
+        }
+
+        return NotificationCompat.Builder(this, channelId)
+            .setContentTitle("ParentTracker")
+            .setContentText(text)
+            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+            .setOngoing(true)
+            .build()
+    }
+
+    override fun onDestroy() {
+        println("💀 Service destroyed")
+        fusedClient.removeLocationUpdates(locationCallback)
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?) = null
+}
