@@ -38,6 +38,8 @@ export function startChildLocationTracking({ sendFn, intervalMs = 8000 }) {
 
             await sendFn(payload);
         } catch (err) {
+            console.log(err, 'err')
+
             console.log("❌ sendLocation skipped:", err?.message);
         }
     };

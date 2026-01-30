@@ -8,6 +8,7 @@ import {
   ScrollView,
   Image,
   Switch,
+  NativeModules,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,21 +16,33 @@ import Feather from "react-native-vector-icons/Feather";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import { useSendChildLiveLocationMutation } from "../redux/api/childApi";
-import { startChildLocationTracking } from "../services/locationSender";
+import { startTracking, listenAppState } from "../services/trackingService";
+import { getToken } from "@react-native-firebase/messaging";
 export default function ChildDashboardScreen() {
   const [locationSharing, setLocationSharing] = useState(true);
-  const [sendChildLiveLocation] = useSendChildLiveLocationMutation();
+
+
+
+
+
+
+
+
+
+
   useEffect(() => {
-    if (!locationSharing) return;
+    const init = async () => {
+      const token = await getToken(); // ✅ async inside function
+      console.log("TOKEN:", token);
 
-    const stop = startChildLocationTracking({
-      sendFn: (payload) => sendChildLiveLocation(payload).unwrap(),
-      intervalMs: 8000,
-    });
+      if (token) {
+        startTracking(token);
+        listenAppState(token);
+      }
+    };
 
-    return () => stop();
-  }, [locationSharing]);
-
+    init();
+  }, []);
 
 
   return (
