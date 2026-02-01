@@ -128,6 +128,13 @@ export default function CustomTabBar({ state, navigation }) {
         "Report",
         "Alert",
         "More",
+        "Home",
+        "History",
+        "Geo",
+        "Summary",
+        "Report",
+        "Alert",
+        "More",
     ];
 
     return (

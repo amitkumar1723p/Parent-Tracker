@@ -195,7 +195,7 @@ const ArcItem = ({ item, index, scrollX, navigation }) => {
             style,
             {
                 width: ITEM + SPACING,   // ⭐ exact snap size
-
+                alignItems: "center",
             },
         ]}>
             <TouchableOpacity
@@ -231,18 +231,21 @@ export default function ArcCarousel({ data = [], navigation }) {
         scrollX.value = e.contentOffset.x;
     });
 
-
+    const SNAP = ITEM + SPACING;
+    const offsets = data.map((_, i) => i * SNAP);
 
     return (
         <View
+
             style={{
+                // backgroundColor: "red",
                 position: "absolute",
                 top: -ARC,
                 width: "100%",
                 height: ITEM + ARC,
                 overflow: "visible",
                 zIndex: 20,
-                elevation: 20,
+                // elevation: 20,
             }}
         >
             <Animated.FlatList
@@ -252,15 +255,20 @@ export default function ArcCarousel({ data = [], navigation }) {
                 showsHorizontalScrollIndicator={false}
                 onScroll={onScroll}
                 scrollEventThrottle={16}
-                snapToInterval={ITEM + SPACING}
 
+                snapToOffsets={offsets}
+                snapToAlignment="center"
                 decelerationRate="fast"
+
                 removeClippedSubviews={false}
+                bounces={false}
+                overScrollMode="never"
 
                 style={{ overflow: "visible" }}
                 contentContainerStyle={{
-                    paddingHorizontal: width / 2 - ITEM / 2, // ⭐ perfect center
+                    paddingHorizontal: width / 2 - SNAP / 2,
                 }}
+
                 renderItem={({ item, index }) => (
                     <ArcItem
                         item={item}
@@ -270,6 +278,8 @@ export default function ArcCarousel({ data = [], navigation }) {
                     />
                 )}
             />
+
+
         </View>
     );
 }
