@@ -1,32 +1,14 @@
 // import React from "react";
-// import { View, Text, TouchableOpacity } from "react-native";
-// import Icon from "react-native-vector-icons/Ionicons";
+// import { View, Text, TouchableOpacity, Dimensions } from "react-native";
 // import { useSafeAreaInsets } from "react-native-safe-area-context";
-// import ArcCarousel from './ArcCarousel'
+// import ArcCarousel from "./ArcCarousel";
+
+// const { width } = Dimensions.get("window");
+// const scale = (s) => (width / 375) * s;
+
 // export default function CustomTabBar({ state, navigation }) {
 //     const insets = useSafeAreaInsets();
 
-//     const getIcon = (routeName, focused) => {
-//         const icons = {
-//             // Parent
-//             Home: focused ? "home" : "home-outline",
-//             History: focused ? "time" : "time-outline",
-//             Geofencing: focused ? "map" : "map-outline",
-//             Summary: focused ? "stats-chart" : "stats-chart-outline",
-
-//             // Child
-//             SOS: focused ? "alert" : "alert-outline",
-//             Battery: focused ? "battery-full" : "battery-half-outline",
-//             Settings: focused ? "settings" : "settings-outline",
-
-//             // Tracking / main app
-//             Categories: focused ? "grid" : "grid-outline",
-//             Trending: focused ? "trending-up" : "trending-up-outline",
-//             More: focused ? "person" : "person-outline",
-//         };
-
-//         return icons[routeName] || "ellipse-outline";
-//     };
 //     const parentSteps = [
 //         "Home",
 //         "History",
@@ -36,58 +18,64 @@
 //         "Alert",
 //         "More",
 //     ];
+
 //     return (
+//         <View style={{ paddingBottom: insets.bottom }}>
 
-//         <View style={{ height: 130 + insets.bottom }}>
+//             {/* 🔥 Floating Arc */}
+//             <ArcCarousel data={parentSteps} navigation={navigation} />
 
-//             <ArcCarousel data={parentSteps} />
-
+//             {/* 🔥 Bottom Sheet Style Tab */}
 //             <View
 //                 style={{
-//                     height: 75 + insets.bottom,
-//                     paddingBottom: insets.bottom,
+//                     height: scale(65),
 //                     backgroundColor: "#fff",
-//                     borderTopLeftRadius: 26,
-//                     borderTopRightRadius: 26,
+//                     borderTopLeftRadius: 28,
+//                     borderTopRightRadius: 28,
 //                     flexDirection: "row",
 //                     alignItems: "center",
 //                     justifyContent: "space-between",
-//                     paddingHorizontal: 12,
-//                     elevation: 14,
+//                     paddingHorizontal: scale(10),
+
+//                     elevation: 15,
 //                 }}
 //             >
 //                 {state.routes.map((route, index) => {
 //                     const isFocused = state.index === index;
+//                     const isCenter =
+//                         index === Math.floor(state.routes.length / 2);
 
-//                     // 🔥 Center Floating Button (3rd tab auto)
-//                     const isCenter = index === Math.floor(state.routes.length / 2);
-
+//                     // ⭐ CENTER FAB
 //                     if (isCenter) {
 //                         return (
 //                             <TouchableOpacity
 //                                 key={route.key}
-//                                 activeOpacity={0.9}
 //                                 onPress={() => navigation.navigate(route.name)}
+//                                 activeOpacity={0.9}
 //                                 style={{
-//                                     width: 90,
-//                                     height: 90,
-//                                     borderRadius: 45,
+//                                     width: scale(64),
+//                                     height: scale(64),
+//                                     borderRadius: 100,
 //                                     backgroundColor: "#2563EB",
 //                                     justifyContent: "center",
 //                                     alignItems: "center",
-//                                     marginTop: -60,
-//                                     elevation: 15,
+//                                     marginTop: -scale(32),
+
+//                                     zIndex: 50,
+//                                     elevation: 50,
 //                                 }}
 //                             >
-//                                 <Icon name={getIcon(route.name, true)} size={30} color="#fff" />
+//                                 <Text style={{ color: "#fff", fontWeight: "bold" }}>
+//                                     {route.name[0]}
+//                                 </Text>
 //                             </TouchableOpacity>
 //                         );
 //                     }
 
+//                     // ⭐ NORMAL TABS
 //                     return (
 //                         <TouchableOpacity
 //                             key={route.key}
-//                             activeOpacity={0.7}
 //                             onPress={() => navigation.navigate(route.name)}
 //                             style={{
 //                                 flex: 1,
@@ -95,17 +83,20 @@
 //                                 justifyContent: "center",
 //                             }}
 //                         >
-//                             {/* <Icon
-//                                 name={getIcon(route.name, isFocused)}
-//                                 size={24}
-//                                 color={isFocused ? "#2563EB" : "#9CA3AF"}
-//                             /> */}
+//                             <View
+//                                 style={{
+//                                     width: 6,
+//                                     height: 6,
+//                                     borderRadius: 3,
+//                                     marginBottom: 4,
+//                                     backgroundColor: isFocused ? "#2563EB" : "#CBD5E1",
+//                                 }}
+//                             />
 
 //                             <Text
 //                                 style={{
-//                                     fontSize: 12,
-//                                     marginTop: 4,
-//                                     color: isFocused ? "#2563EB" : "#9CA3AF",
+//                                     fontSize: scale(11),
+//                                     color: isFocused ? "#2563EB" : "#64748B",
 //                                 }}
 //                             >
 //                                 {route.name.replace("Tab", "")}
@@ -119,14 +110,17 @@
 // }
 
 import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, Dimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ArcCarousel from "./ArcCarousel";
+
+const { width } = Dimensions.get("window");
+const scale = (s) => (width / 375) * s;
 
 export default function CustomTabBar({ state, navigation }) {
     const insets = useSafeAreaInsets();
 
-    const parentSteps = [
+    const steps = [
         "Home",
         "History",
         "Geo",
@@ -137,85 +131,66 @@ export default function CustomTabBar({ state, navigation }) {
     ];
 
     return (
-        <View style={{ paddingBottom: insets.bottom, }}>
+        <View style={{ paddingBottom: insets.bottom }}>
 
-            {/* 🔥 Arc Carousel */}
-            <ArcCarousel data={parentSteps} />
+            {/* 🔥 Arc */}
+            <ArcCarousel data={steps} navigation={navigation} />
 
-            {/* 🔥 Tab Bar */}
+            {/* 🔥 Bottom Sheet */}
             <View
                 style={{
-                    height: 75,
-
+                    height: scale(62),
                     backgroundColor: "#fff",
-                    borderTopLeftRadius: 26,
-                    borderTopRightRadius: 26,
+                    borderTopLeftRadius: 28,
+                    borderTopRightRadius: 28,
                     flexDirection: "row",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    paddingHorizontal: 12,
-                    elevation: 14,
+                    paddingHorizontal: scale(10),
+                    elevation: 20,
                 }}
             >
                 {state.routes.map((route, index) => {
-                    const isFocused = state.index === index;
+                    const focused = state.index === index;
+                    const center = index === Math.floor(state.routes.length / 2);
 
-                    const isCenter =
-                        index === Math.floor(state.routes.length / 2);
-
-                    // 🔵 CENTER FLOATING BUTTON (icon removed)
-                    if (isCenter) {
+                    // ⭐ Center FAB
+                    if (center) {
                         return (
                             <TouchableOpacity
                                 key={route.key}
-                                activeOpacity={0.9}
                                 onPress={() => navigation.navigate(route.name)}
                                 style={{
-                                    width: 90,
-                                    height: 90,
-                                    borderRadius: 45,
+                                    width: scale(60),
+                                    height: scale(60),
+                                    borderRadius: 100,
                                     backgroundColor: "#2563EB",
                                     justifyContent: "center",
                                     alignItems: "center",
-                                    marginTop: -60,
-                                    elevation: 15,
+
+                                    marginTop: -scale(36), // ⭐ lift up
+                                    elevation: 40,
+                                    zIndex: 40,
                                 }}
                             >
-                                {/* 🔥 Just text instead of icon */}
-                                <Text style={{ color: "#fff", fontSize: 14, fontWeight: "bold" }}>
+                                <Text style={{ color: "#fff", fontWeight: "bold" }}>
                                     {route.name[0]}
                                 </Text>
                             </TouchableOpacity>
                         );
                     }
 
-                    // 🔵 NORMAL TABS (text only)
+                    // ⭐ normal tabs
                     return (
                         <TouchableOpacity
                             key={route.key}
-                            activeOpacity={0.7}
                             onPress={() => navigation.navigate(route.name)}
-                            style={{
-                                flex: 1,
-                                alignItems: "center",
-                                justifyContent: "center",
-                            }}
+                            style={{ flex: 1, alignItems: "center" }}
                         >
-                            {/* 🔥 Small circle instead of icon */}
-                            <View
-                                style={{
-                                    width: 8,
-                                    height: 8,
-                                    borderRadius: 4,
-                                    marginBottom: 4,
-                                    backgroundColor: isFocused ? "#2563EB" : "#9CA3AF",
-                                }}
-                            />
-
                             <Text
                                 style={{
-                                    fontSize: 12,
-                                    color: isFocused ? "#2563EB" : "#9CA3AF",
+                                    fontSize: scale(11),
+                                    color: focused ? "#2563EB" : "#94A3B8",
                                 }}
                             >
                                 {route.name.replace("Tab", "")}
@@ -227,4 +202,3 @@ export default function CustomTabBar({ state, navigation }) {
         </View>
     );
 }
-
