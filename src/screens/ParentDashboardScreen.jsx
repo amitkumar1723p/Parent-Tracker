@@ -300,7 +300,7 @@ import React from 'react'
 
 const ParentDashboardScreen = () => {
   return (
-    <View>
+    <View style={{ backgroundColor: "red ", flex: 1 }}>
       <Text>ParentDashboardScreen</Text>
     </View>
   )
