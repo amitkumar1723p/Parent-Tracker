@@ -191,7 +191,13 @@ const ArcItem = ({ item, index, scrollX, navigation }) => {
 
 
     return (
-        <Animated.View style={style}>
+        <Animated.View style={[
+            style,
+            {
+                width: ITEM + SPACING,   // ⭐ exact snap size
+
+            },
+        ]}>
             <TouchableOpacity
                 onPress={() => navigation?.navigate(item)}
                 activeOpacity={0.9}
@@ -202,7 +208,7 @@ const ArcItem = ({ item, index, scrollX, navigation }) => {
                     backgroundColor: "#2563EB",
                     justifyContent: "center",
                     alignItems: "center",
-                    marginHorizontal: SPACING / 2,
+                    // marginHorizontal: SPACING / 2,
                     elevation: 10,
                 }}
             >
