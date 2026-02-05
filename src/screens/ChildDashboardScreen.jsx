@@ -9,6 +9,8 @@ import {
   Image,
   Switch,
   NativeModules,
+  PermissionsAndroid,
+  Alert,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,7 +19,9 @@ import AntDesign from "react-native-vector-icons/AntDesign";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import { useSendChildLiveLocationMutation } from "../redux/api/childApi";
 import { startTracking, listenAppState } from "../services/trackingService";
-import { getToken } from "@react-native-firebase/messaging";
+import { getTokens } from "../utils/keychainStorage";
+import useAutoTracking from "../hooks/useAutoTracking";
+
 export default function ChildDashboardScreen() {
   const [locationSharing, setLocationSharing] = useState(true);
 
@@ -25,26 +29,37 @@ export default function ChildDashboardScreen() {
 
 
 
+  // const { ForegroundLocation } = NativeModules;
 
 
 
 
 
-  useEffect(() => {
-    const init = async () => {
-      const token = await getToken(); // ✅ async inside function
-      console.log("TOKEN:", token);
+  // useEffect(() => {
+  //   const init = async () => {
 
-      if (token) {
-        startTracking(token);
-        listenAppState(token);
-      }
-    };
-
-    init();
-  }, []);
+  //     // 🔥 runtime permission first (VERY IMPORTANT)
+  //     await requestLocation();
 
 
+  //     const token = await getTokens();
+  //     console.log(token, "token")
+  //     if (token?.accessToken) {
+
+  //       let a = ForegroundLocation.start(token?.accessToken); // ✅ NATIVE SERVICE START
+  //       console.log(a, "ForegroundLocation")
+  //     }
+  //   };
+
+  //   init();
+
+  //   return () => {
+  //     ForegroundLocation.stop(); // optional
+  //   };
+  // }, []);
+
+
+  useAutoTracking()
   return (
     <SafeAreaView style={styles.safe}>
 

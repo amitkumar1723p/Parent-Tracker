@@ -87,8 +87,9 @@ class ForegroundLocationService : Service() {
             json.toString()
         )
 
+
         val req = Request.Builder()
-            .url("https://YOUR_API/child/update-live")
+            .url("http://10.77.96.12:4000/api/tracking/v1/child/update-live")
             .post(body)
             .addHeader("Authorization", "Bearer ${token ?: ""}")
             .build()
