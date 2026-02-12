@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import {
-  Image, Platform,
+  Image, KeyboardAvoidingView, Platform,
   ScrollView, StyleSheet,
   Text, TextInput, TouchableOpacity,
   View,
@@ -12,7 +12,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
-import { useSelector } from "react-redux";
 import BottomSheetModal from "../components/BottomSheetModal";
 import useHandleMutation from "../hooks/useHandleMutation";
 import { useCompleteProfileMutation } from "../redux/api/authApi";
@@ -234,180 +233,193 @@ export default function CompleteProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      {/* Soft brand background */}
-      <LinearGradient colors={["#F6FBFD", "#EDF9F6"]} style={styles.topBackground} />
+      <KeyboardAvoidingView
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <LinearGradient colors={["#7CCBFF", "#6EE2A4"]} style={styles.logo}>
-            <MaterialCommunityIcons name="account" size={28} color="#fff" />
-          </LinearGradient>
-          <Text style={styles.heading}>Complete Your Profile</Text>
-          <Text style={styles.subheading}>
-            Help us personalize your SafeTracker experience
-          </Text>
-        </View>
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height                                                                                                                                                                                                                                 '}
+      >
+        {/* Soft brand background */}
+        <LinearGradient colors={["#F6FBFD", "#EDF9F6"]} style={styles.topBackground} />
 
-        {/* Card */}
-        <View style={styles.card}>
-          {/* Avatar */}
-          <View style={{ alignItems: "center", marginBottom: 12, position: "relative" }}>
-            <View style={{ position: "relative" }}>
-              <TouchableOpacity
-                activeOpacity={0.9}
-                onPress={() => setPhotoSheet(true)}
-                style={styles.cameraBtn}
-              >
-                <LinearGradient colors={["#007BFF", "#00C851"]} style={styles.cameraInner}>
-                  <MaterialCommunityIcons name="camera" size={16} color="#fff" />
-                </LinearGradient>
-              </TouchableOpacity>
 
-              <View style={styles.avatarOuter}>
-                <Image
-                  source={
-                    userProfilePhoto
-                      ? { uri: userProfilePhoto }
-                      : "" // require("../../assets/images/amit.jpg") /* add a 120x120 placeholder in assets */
-                  }
-                  style={styles.avatarImg}
-                />
 
+
+
+
+
+
+
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          {/* Header */}
+          <View style={styles.header}>
+            <LinearGradient colors={["#7CCBFF", "#6EE2A4"]} style={styles.logo}>
+              <MaterialCommunityIcons name="account" size={28} color="#fff" />
+            </LinearGradient>
+            <Text style={styles.heading}>Complete Your Profile</Text>
+            <Text style={styles.subheading}>
+              Help us personalize your SafeTracker experience
+            </Text>
+          </View>
+
+          {/* Card */}
+          <View style={styles.card}>
+            {/* Avatar */}
+            <View style={{ alignItems: "center", marginBottom: 12, position: "relative" }}>
+              <View style={{ position: "relative" }}>
+                <TouchableOpacity
+                  activeOpacity={0.9}
+                  onPress={() => setPhotoSheet(true)}
+                  style={styles.cameraBtn}
+                >
+                  <LinearGradient colors={["#007BFF", "#00C851"]} style={styles.cameraInner}>
+                    <MaterialCommunityIcons name="camera" size={16} color="#fff" />
+                  </LinearGradient>
+                </TouchableOpacity>
+
+                <View style={styles.avatarOuter}>
+                  <Image
+                    source={
+                      userProfilePhoto
+                        ? { uri: userProfilePhoto }
+                        : "" // require("../../assets/images/amit.jpg") /* add a 120x120 placeholder in assets */
+                    }
+                    style={styles.avatarImg}
+                  />
+
+                </View>
               </View>
+              <Text style={styles.tapText}>Tap to add photo</Text>
             </View>
-            <Text style={styles.tapText}>Tap to add photo</Text>
-          </View>
 
 
-          {/* Name */}
-          <View style={styles.inputWrapper}>
-            <MaterialCommunityIcons name="account-outline" size={18} color="#9AA7AD" />
-            <TextInput
-              style={styles.input}
-              placeholder="Full Name *"
-              placeholderTextColor="#9AA7AD"
-              value={userData?.name || ""}
-              onChangeText={(text) => setUserData({ ...userData, name: text })}
-            />
-          </View>
+            {/* Name */}
+            <View style={styles.inputWrapper}>
+              <MaterialCommunityIcons name="account-outline" size={18} color="#9AA7AD" />
+              <TextInput
+                style={styles.input}
+                placeholder="Full Name *"
+                placeholderTextColor="#9AA7AD"
+                value={userData?.name || ""}
+                onChangeText={(text) => setUserData({ ...userData, name: text })}
+              />
+            </View>
 
-          {/* Phone */}
-          <View style={styles.inputWrapper}>
-            <MaterialCommunityIcons name="phone" size={18} color="#9AA7AD" />
-            <TextInput
-              style={styles.input}
-              placeholder="Phone Number *"
-              placeholderTextColor="#9AA7AD"
-              keyboardType="phone-pad"
+            {/* Phone */}
+            <View style={styles.inputWrapper}>
+              <MaterialCommunityIcons name="phone" size={18} color="#9AA7AD" />
+              <TextInput
+                style={styles.input}
+                placeholder="Phone Number *"
+                placeholderTextColor="#9AA7AD"
+                keyboardType="phone-pad"
 
-              value={userData?.phone || ""}
+                value={userData?.phone || ""}
 
-              onChangeText={(text) => setUserData({ ...userData, phone: text })}
-            />
-          </View>
+                onChangeText={(text) => setUserData({ ...userData, phone: text })}
+              />
+            </View>
 
-          {/* Role */}
-          <Text style={styles.label}>Role *</Text>
-          <View style={styles.roleRow}>
+            {/* Role */}
+            <Text style={styles.label}>Role *</Text>
+            <View style={styles.roleRow}>
 
 
 
 
 
 
-            {roles.map((item) => (
-              <TouchableOpacity
-                key={item.key}
-                activeOpacity={0.9}
-                onPress={() => setUserData({ ...userData, role: item.key })}
-                style={[
-                  styles.roleBox,
-                  userData.role === item.key && {
-                    borderColor: item.borderColor,
-                    backgroundColor: item.bgColor,
-                  },
-                ]}
-              >
-                <MaterialCommunityIcons
-                  name={item.icon}
-                  size={22}
-                  color={userData.role === item.key ? item.activeColor : "#6B7A86"}
-                />
-
-                <Text
+              {roles.map((item) => (
+                <TouchableOpacity
+                  key={item.key}
+                  activeOpacity={0.9}
+                  onPress={() => setUserData({ ...userData, role: item.key })}
                   style={[
-                    styles.roleText,
-                    userData.role === item.key && { color: "#0B1220", fontFamily: "Roboto-Bold" },
+                    styles.roleBox,
+                    userData.role === item.key && {
+                      borderColor: item.borderColor,
+                      backgroundColor: item.bgColor,
+                    },
                   ]}
                 >
-                  {item.label}
-                </Text>
+                  <MaterialCommunityIcons
+                    name={item.icon}
+                    size={22}
+                    color={userData.role === item.key ? item.activeColor : "#6B7A86"}
+                  />
 
-                <View style={styles.roleCheckWrap}>
-                  {userData.role === item.key ? (
-                    <View style={[styles.checkCircle, { backgroundColor: item.activeColor }]}>
-                      <AntDesign name="check" size={12} color="#fff" />
-                    </View>
-                  ) : (
-                    <View style={styles.emptyDot} />
-                  )}
-                </View>
-              </TouchableOpacity>
-            ))}
+                  <Text
+                    style={[
+                      styles.roleText,
+                      userData.role === item.key && { color: "#0B1220", fontFamily: "Roboto-Bold" },
+                    ]}
+                  >
+                    {item.label}
+                  </Text>
 
-
-
-
-
-
-
-
-
-          </View>
-
-          {/* Features box (like your RoleSelector) */}
-          {userData?.role && (
-            <View style={styles.featuresBox}>
-              <Text style={styles.featuresTitle}>
-                {userData?.role === "parent" ? "Parent Features" : "Child Features"}
-              </Text>
-              {FEATURES[userData?.role].map((f, i) => (
-                <View key={i} style={styles.featureRow}>
-                  <View style={styles.featureIconWrap}>
-                    <MaterialIcons
-                      name={f.icon}
-                      size={18}
-                      color={userData?.role === "parent" ? "#4A90FF" : "#00C851"}
-                    />
+                  <View style={styles.roleCheckWrap}>
+                    {userData.role === item.key ? (
+                      <View style={[styles.checkCircle, { backgroundColor: item.activeColor }]}>
+                        <AntDesign name="check" size={12} color="#fff" />
+                      </View>
+                    ) : (
+                      <View style={styles.emptyDot} />
+                    )}
                   </View>
-                  <Text style={styles.featureText}>{f.text}</Text>
-                </View>
+                </TouchableOpacity>
               ))}
+
+
+
+
+
+
+
+
+
             </View>
-          )}
 
-          {/* Optional Info */}
-          <Text style={[styles.label, { marginTop: 14 }]}>Optional Information</Text>
+            {/* Features box (like your RoleSelector) */}
+            {userData?.role && (
+              <View style={styles.featuresBox}>
+                <Text style={styles.featuresTitle}>
+                  {userData?.role === "parent" ? "Parent Features" : "Child Features"}
+                </Text>
+                {FEATURES[userData?.role].map((f, i) => (
+                  <View key={i} style={styles.featureRow}>
+                    <View style={styles.featureIconWrap}>
+                      <MaterialIcons
+                        name={f.icon}
+                        size={18}
+                        color={userData?.role === "parent" ? "#4A90FF" : "#00C851"}
+                      />
+                    </View>
+                    <Text style={styles.featureText}>{f.text}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
 
-          {/* Gender (opens bottom sheet) */}
-          <TouchableOpacity
-            activeOpacity={0.9}
-            onPress={() => setGenderSheet(true)}
-            style={styles.inputWrapper}
-          >
-            <MaterialCommunityIcons name="account" size={18} color="#9AA7AD" />
-            <Text
-              style={[styles.input, { paddingVertical: 0, color: userData?.gender ? "#0B1220" : "#9AA7AD" }]}
-              numberOfLines={1}
+            {/* Optional Info */}
+            <Text style={[styles.label, { marginTop: 14 }]}>Optional Information</Text>
+
+            {/* Gender (opens bottom sheet) */}
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => setGenderSheet(true)}
+              style={styles.inputWrapper}
             >
-              {userData?.gender || "Select Gender"}
-            </Text>
-            <MaterialIcons name="keyboard-arrow-down" size={20} color="#9AA7AD" />
-          </TouchableOpacity>
-          {/* ------------------------DOB start -------------------------------- */}
-          {/* DOB (opens bottom sheet) */}
-          {/* <TouchableOpacity
+              <MaterialCommunityIcons name="account" size={18} color="#9AA7AD" />
+              <Text
+                style={[styles.input, { paddingVertical: 0, color: userData?.gender ? "#0B1220" : "#9AA7AD" }]}
+                numberOfLines={1}
+              >
+                {userData?.gender || "Select Gender"}
+              </Text>
+              <MaterialIcons name="keyboard-arrow-down" size={20} color="#9AA7AD" />
+            </TouchableOpacity>
+            {/* ------------------------DOB start -------------------------------- */}
+            {/* DOB (opens bottom sheet) */}
+            {/* <TouchableOpacity
             activeOpacity={0.9}
             onPress={() => setDobSheet(true)}
             style={styles.inputWrapper}
@@ -421,37 +433,44 @@ export default function CompleteProfileScreen() {
             </Text>
             <MaterialIcons name="calendar-today" size={18} color="#9AA7AD" />
           </TouchableOpacity> */}
-          {/* ------------------------------DOB----------------------------- */}
-          {/* Button */}
-          <TouchableOpacity activeOpacity={0.9}
-            onPress={onSubmit}
+            {/* ------------------------------DOB----------------------------- */}
+            {/* Button */}
+            <TouchableOpacity activeOpacity={0.9}
+              onPress={onSubmit}
 
 
-            // }}
-            disabled={Loading}>
-            <LinearGradient
-              colors={["#7CB4FF", "#6EE2A4"]}
-              style={[styles.ctaBtn, Loading && { opacity: 0.6 }]}
-            >
-              {Loading ? (
-                <MaterialCommunityIcons name="loading" size={18} color="#fff" />
-              ) : (
-                <Text style={styles.ctaText}>Complete Profile</Text>
-              )}
-            </LinearGradient>
-          </TouchableOpacity>
+              // }}
+              disabled={Loading}>
+              <LinearGradient
+                colors={["#7CB4FF", "#6EE2A4"]}
+                style={[styles.ctaBtn, Loading && { opacity: 0.6 }]}
+              >
+                {Loading ? (
+                  <MaterialCommunityIcons name="loading" size={18} color="#fff" />
+                ) : (
+                  <Text style={styles.ctaText}>Complete Profile</Text>
+                )}
+              </LinearGradient>
+            </TouchableOpacity>
 
-          {/* Privacy Box */}
-          <View style={styles.privacyBox}>
-            <MaterialCommunityIcons name="shield-check" size={18} color="#00C851" />
-            <Text style={styles.privacyText}>
-              Your profile information is encrypted and secure. We respect your privacy.
-            </Text>
+            {/* Privacy Box */}
+            <View style={styles.privacyBox}>
+              <MaterialCommunityIcons name="shield-check" size={18} color="#00C851" />
+              <Text style={styles.privacyText}>
+                Your profile information is encrypted and secure. We respect your privacy.
+              </Text>
+            </View>
           </View>
-        </View>
 
-        <View style={{ height: 36 }} />
-      </ScrollView>
+          <View style={{ height: 36 }} />
+        </ScrollView>
+
+      </KeyboardAvoidingView>
+
+
+
+
+
 
       {/* Gender Sheet */}
       <BottomSheetModal

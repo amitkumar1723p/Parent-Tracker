@@ -17,8 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Feather from "react-native-vector-icons/Feather";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
-import { useSendChildLiveLocationMutation } from "../redux/api/childApi";
-import { startTracking, listenAppState } from "../services/trackingService";
+
 import { getTokens } from "../utils/keychainStorage";
 import useAutoTracking from "../hooks/useAutoTracking";
 
@@ -29,34 +28,12 @@ export default function ChildDashboardScreen() {
 
 
 
-  // const { ForegroundLocation } = NativeModules;
 
 
 
 
 
-  // useEffect(() => {
-  //   const init = async () => {
 
-  //     // 🔥 runtime permission first (VERY IMPORTANT)
-  //     await requestLocation();
-
-
-  //     const token = await getTokens();
-  //     console.log(token, "token")
-  //     if (token?.accessToken) {
-
-  //       let a = ForegroundLocation.start(token?.accessToken); // ✅ NATIVE SERVICE START
-  //       console.log(a, "ForegroundLocation")
-  //     }
-  //   };
-
-  //   init();
-
-  //   return () => {
-  //     ForegroundLocation.stop(); // optional
-  //   };
-  // }, []);
 
 
   useAutoTracking()

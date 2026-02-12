@@ -58,6 +58,10 @@ class ForegroundLocationService : Service() {
         val prefs = getSharedPreferences("APP_PREFS", MODE_PRIVATE)
         return prefs.getString("AUTH_TOKEN", null)
     }
+    private fun getBaseUrl(): String? {
+    val prefs = getSharedPreferences("APP_PREFS", MODE_PRIVATE)
+    return prefs.getString("BASE_URL", null)
+}
 
     private fun sendLocationToBackend(location: android.location.Location) {
         val token = getToken()
@@ -87,9 +91,9 @@ class ForegroundLocationService : Service() {
             json.toString()
         )
 
-
+val baseUrl = getBaseUrl() ?: return
         val req = Request.Builder()
-            .url("http://10.77.96.12:4000/api/tracking/v1/child/update-live")
+             .url("$baseUrl")
             .post(body)
             .addHeader("Authorization", "Bearer ${token ?: ""}")
             .build()

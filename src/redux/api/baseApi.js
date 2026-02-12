@@ -25,7 +25,7 @@ const processQueue = (error, token = null) => {
  * - BUT allows skipping auth for refresh call
  */
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: 'http://10.77.96.12:4000',
+  baseUrl: 'http://10.79.46.12:4000',
 
 
   prepareHeaders: async (headers, { extra }) => {

@@ -12,21 +12,30 @@ export default function useAutoTracking() {
 
         const startService = async () => {
             const granted = await requestPermission();
+            console.log(granted, "useLocationPermission"
+
+            )
             if (!granted) return;
+
 
             const token = await getTokens();
 
             if (token?.accessToken) {
                 try {
-                    ForegroundLocation.start(token.accessToken);
+                    ForegroundLocation.start({
+                        token: token.accessToken,
+                        baseUrl: 'http://10.79.46.12:4000/api/tracking/v1/child/update-live', // 👈 yahi se control
+                    })
                     console.log("✅ Tracking ALWAYS ON");
-                } catch (e) { }
+                } catch (e) {
+                    console.log(e, "error")
+                }
             }
         };
 
         //////////////////////////////////////////////////////
         // ONLY start — NEVER STOP
-        //////////////////////////////////////////////////////
+        // //////////////////////////////////////////////////////
         startService();
 
         listener = AppState.addEventListener("change", (state) => {

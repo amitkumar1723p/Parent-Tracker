@@ -5,9 +5,12 @@ export default function useLocationPermission() {
     const openSettings = () => Linking.openSettings();
 
     const requestPermission = useCallback(async () => {
+
         if (Platform.OS !== "android") return true;
 
         try {
+
+            console.log('forgraound serviestartb')
             //////////////////////////////////////////////////////
             // STEP 1 — Foreground
             //////////////////////////////////////////////////////
