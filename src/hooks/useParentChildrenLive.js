@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import io from "socket.io-client";
 
-const SOCKET_URL = "http://10.43.110.12:4000";
+const SOCKET_URL = "http://10.170.156.12:4000";
 
 export function useParentChildrenLive({ parentId, initialChildren = [] }) {
     const [childrenMap, setChildrenMap] = useState(() => {

@@ -47,7 +47,7 @@ export default function useLocationPermission() {
             //////////////////////////////////////////////////////
             Alert.alert(
                 "Background Location Required",
-                "Enable 'Allow all the time' so parents can track live location.",
+                "To enable live tracking, please select 'Allow all the time' in Location permission settings.\n\nSteps:\n1. Tap Location\n2. Select 'Allow all the time'\n3. Return to app",
                 [{ text: "Open Settings", onPress: openSettings }]
             );
 

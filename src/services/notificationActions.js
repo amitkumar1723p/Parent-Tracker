@@ -1,7 +1,7 @@
 import { getToken } from "../utils/keychainStorage"; // ✅ same function jo RTK baseApi me use ho raha
 // NOTE: path apne project ke according adjust kar lena
 
-const BASE_URL = "http://10.207.119.12:4000"; // ✅ same as baseApi
+const BASE_URL = "http://10.170.156.12:4000"; // ✅ same as baseApi
 async function callApi(url, method, body) {
     const token = await getToken();
 
