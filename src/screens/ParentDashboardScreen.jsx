@@ -19,45 +19,14 @@ import { pushAlert } from "../redux/slices/alertSlice";
 import ChildCardRow from '../components/ParentDasboard/ChildCardRow'
 import { getUser } from "../utils/authStorage";
 import { useParentChildrenLive } from '../hooks/useParentChildrenLive'
+import MapView, { Marker } from "react-native-maps";
+
+
 export default function ParentDashboardScreen() {
-  // const children = [
-  //   {
-  //     id: 1,
-  //     name: "Sarah",
-  //     location: "Lincoln Elementary School",
-  //     battery: "85%",
-  //     status: "safe",
-  //     time: "2 min ago",
-  //     img: "https://randomuser.me/api/portraits/lego/5.jpg",
-  //   },
-  //   {
-  //     id: 2,
-  //     name: "Alex",
-  //     location: "Soccer Field",
-  //     battery: "62%",
-  //     status: "moving",
-  //     time: "5 min ago",
-  //     img: "https://randomuser.me/api/portraits/lego/2.jpg",
-  //   },
-  //   {
-  //     id: 3,
-  //     name: "Emma",
-  //     location: "Home",
-  //     battery: "91%",
-  //     status: "safe",
-  //     time: "1 min ago",
-  //     img: "https://randomuser.me/api/portraits/lego/3.jpg",
-  //   },
-  // ];
+
 
   const { data, isLoading, isError, error } = useGetParentChildrenQuery();
 
-  // const initialChildren = data?.children || [];
-
-  // const { childrenList } = useParentChildrenLive({
-  //   parentId,
-  //   initialChildren,
-  // });
 
   const initialChildren = data?.children || [];
   const parentId = data?.parentId || '';
