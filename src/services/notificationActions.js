@@ -1,7 +1,9 @@
 import { getToken } from "../utils/keychainStorage"; // ✅ same function jo RTK baseApi me use ho raha
+import { ENV } from "../../config/env";
+
 // NOTE: path apne project ke according adjust kar lena
 
-const BASE_URL = "http://10.170.156.12:4000"; // ✅ same as baseApi
+const BASE_URL = ENV.BASE_URL; // ✅ same as baseApi
 async function callApi(url, method, body) {
     const token = await getToken();
 

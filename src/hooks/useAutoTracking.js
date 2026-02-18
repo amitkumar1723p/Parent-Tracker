@@ -33,8 +33,9 @@ export default function useAutoTracking(enabled = true) {
 
                 ForegroundLocation.start({
                     token: tokenData.accessToken,
-                    baseUrl: 'http://10.170.156.12:4000/api/tracking/v1/child/update-live',
+                    baseUrl: `${ENV.BASE_URL}/api/tracking/v1/child/update-live`,
                 });
+
 
                 isServiceStarted.current = true;
 

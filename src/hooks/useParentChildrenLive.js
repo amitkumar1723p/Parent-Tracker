@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import io from "socket.io-client";
+import { ENV } from "../../config/env";
+const SOCKET_URL = ENV.BASE_URL
 
-const SOCKET_URL = "http://10.170.156.12:4000";
+
+// baseUrl: ENV.BASE_URL,
 
 export function useParentChildrenLive({ parentId, initialChildren = [] }) {
     const [childrenMap, setChildrenMap] = useState(() => {
@@ -14,11 +17,21 @@ export function useParentChildrenLive({ parentId, initialChildren = [] }) {
     const childrenList = useMemo(() => Array.from(childrenMap.values()), [childrenMap]);
 
     useEffect(() => {
-        // when initial changes (API load)
-        const map = new Map();
-        initialChildren.forEach((c) => map.set(c._id, c));
-        setChildrenMap(map);
+        if (!initialChildren.length) return;
+
+        setChildrenMap((prev) => {
+            const same =
+                prev.size === initialChildren.length &&
+                initialChildren.every((c) => prev.get(c._id));
+
+            if (same) return prev; // 🚀 prevent unnecessary update
+
+            const map = new Map();
+            initialChildren.forEach((c) => map.set(c._id, c));
+            return map;
+        });
     }, [initialChildren]);
+
 
     useEffect(() => {
         if (!parentId) return;
@@ -32,10 +45,21 @@ export function useParentChildrenLive({ parentId, initialChildren = [] }) {
         });
 
         socket.on("child-live-update", (payload) => {
-            // ✅ update only that child
             setChildrenMap((prev) => {
+                const old = prev.get(payload.childId);
+
+                // 🚀 अगर location same hai → state update mat karo
+                if (
+                    old &&
+                    old.coordinates?.lat === payload.coordinates?.lat &&
+                    old.coordinates?.lng === payload.coordinates?.lng &&
+                    old.batteryLevel === payload.batteryLevel &&
+                    old.movementStatus === payload.movementStatus
+                ) {
+                    return prev; // ❌ no change → no re-render
+                }
+
                 const next = new Map(prev);
-                const old = next.get(payload.childId) || {};
 
                 next.set(payload.childId, {
                     ...old,
@@ -51,6 +75,7 @@ export function useParentChildrenLive({ parentId, initialChildren = [] }) {
                 return next;
             });
         });
+
 
         return () => {
             socket.disconnect();

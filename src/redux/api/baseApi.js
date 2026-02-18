@@ -4,8 +4,11 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { getTokens, storeTokens } from '../../utils/keychainStorage';
 import { removeAuth } from '../../utils/authStorage';
-import { navigate } from '../../navigation/NavigationService';
+import { ENV } from "../../../config/env";
 
+
+
+console.log(ENV.BASE_URL, "ENV.BASE_URL")
 let isRefreshing = false;
 let queue = [];
 
@@ -25,8 +28,7 @@ const processQueue = (error, token = null) => {
  * - BUT allows skipping auth for refresh call
  */
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: 'http://10.170.156.12:4000',
-
+  baseUrl: ENV.BASE_URL,
 
   prepareHeaders: async (headers, { extra }) => {
     // 🚫 Refresh API → do NOT attach access token
@@ -34,6 +36,7 @@ const rawBaseQuery = fetchBaseQuery({
       return headers;
     }
 
+    console.log(ENV.BASE_URL, "ENV.BASE_URL")
     const tokens = await getTokens();
     if (tokens?.accessToken) {
       headers.set('Authorization', `Bearer ${tokens.accessToken}`);

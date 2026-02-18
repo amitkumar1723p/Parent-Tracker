@@ -93,7 +93,7 @@ export default function ConnectToParentScreen({ }) {
 
               let res = await handleMutation({
                 apiFunc: connectToParent,
-                params: { inviteCode: "8NZDPWI6X" },
+                params: { inviteCode: code?.trim()?.toUpperCase() },
               });
 
             }}>

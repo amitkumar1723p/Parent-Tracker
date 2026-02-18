@@ -24,6 +24,7 @@
     "@reduxjs/toolkit": "^2.9.2",
     "react": "^19.2.3",
     "react-native": "^0.83.1",
+    "react-native-config": "^1.6.1",
     "react-native-contacts": "^8.0.7",
     "react-native-device-info": "^15.0.1",
     "react-native-geolocation-service": "^5.3.1",

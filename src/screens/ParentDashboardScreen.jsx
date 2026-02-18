@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
 
   View,
@@ -19,7 +19,7 @@ import { pushAlert } from "../redux/slices/alertSlice";
 import ChildCardRow from '../components/ParentDasboard/ChildCardRow'
 import { getUser } from "../utils/authStorage";
 import { useParentChildrenLive } from '../hooks/useParentChildrenLive'
-import MapView, { Marker } from "react-native-maps";
+// import MapView, { Marker } from "react-native-maps";
 
 
 export default function ParentDashboardScreen() {
@@ -28,17 +28,20 @@ export default function ParentDashboardScreen() {
   const { data, isLoading, isError, error } = useGetParentChildrenQuery();
 
 
-  const initialChildren = data?.children || [];
+  const initialChildren = useMemo(
+    () => data?.children || [],
+    [data?.children]
+  );
   const parentId = data?.parentId || '';
-  const user = getUser()
-  console.log(user, "user")
-  console.log(data, "data")
+  // const user = getUser()
+  // console.log(user, "user")
+  // console.log(data, "data")
   const { childrenList } = useParentChildrenLive({
     parentId,
     initialChildren,
   });
 
-  console.log(initialChildren, "children")
+  console.log('amit')
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -114,6 +117,12 @@ export default function ParentDashboardScreen() {
             </View>
           </View>
         </View>
+
+        {console.log(childrenList, "childrenList")}
+
+
+
+
 
         {/* Children */}
         <View style={styles.card}>
