@@ -25,17 +25,6 @@ export default function ChildDashboardScreen() {
   const [locationSharing, setLocationSharing] = useState(true);
 
 
-
-
-
-
-
-
-
-
-
-
-
   useAutoTracking()
   return (
     <SafeAreaView style={styles.safe}>

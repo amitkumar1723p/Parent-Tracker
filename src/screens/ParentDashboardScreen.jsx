@@ -1,381 +1,275 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-
   View,
   Text,
   StyleSheet,
   ScrollView,
   Image,
   TouchableOpacity,
-  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { navigate } from "../navigation/NavigationService";
+import MapView, { Marker, Polyline } from "react-native-maps";
+import Geolocation from "react-native-geolocation-service";
+
 import Feather from "react-native-vector-icons/Feather";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import { useGetParentChildrenQuery } from '../redux/api/childApi'
-import { useDispatch } from "react-redux";
-import { pushAlert } from "../redux/slices/alertSlice";
-import ChildCardRow from '../components/ParentDasboard/ChildCardRow'
-import { getUser } from "../utils/authStorage";
-import { useParentChildrenLive } from '../hooks/useParentChildrenLive'
-// import MapView, { Marker } from "react-native-maps";
 
+import { useGetParentChildrenQuery } from "../redux/api/childApi";
+import { useParentChildrenLive } from "../hooks/useParentChildrenLive";
 
 export default function ParentDashboardScreen() {
 
+  /* ------------------------------------------------ */
+  /* 🔥 1️⃣ Fetch children from API (initial load) */
+  /* ------------------------------------------------ */
 
-  const { data, isLoading, isError, error } = useGetParentChildrenQuery();
+  const { data, isLoading } = useGetParentChildrenQuery();
 
-
+  // memo so unnecessary re-render na ho
   const initialChildren = useMemo(
     () => data?.children || [],
     [data?.children]
   );
-  const parentId = data?.parentId || '';
-  // const user = getUser()
-  // console.log(user, "user")
-  // console.log(data, "data")
+
+  const parentId = data?.parentId || "";
+
+  /* ------------------------------------------------ */
+  /* 🔥 2️⃣ Live Socket Hook (Real-time updates) */
+  /* ------------------------------------------------ */
+
   const { childrenList } = useParentChildrenLive({
     parentId,
     initialChildren,
   });
 
-  console.log('amit')
+  /* ------------------------------------------------ */
+  /* 🔥 3️⃣ Parent Current GPS Location */
+  /* ------------------------------------------------ */
+
+  const [parentLocation, setParentLocation] = useState(null);
+
+  useEffect(() => {
+    Geolocation.getCurrentPosition(
+      (pos) => {
+        setParentLocation({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        });
+      },
+      (err) => console.log("Parent GPS error:", err),
+      { enableHighAccuracy: true }
+    );
+  }, []);
+
+  /* ------------------------------------------------ */
+  /* 🔥 4️⃣ Distance Calculation (Haversine Formula) */
+  /* ------------------------------------------------ */
+
+  function calculateDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Earth radius in KM
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) ** 2;
+
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return (R * c).toFixed(2);
+  }
+
+  /* ------------------------------------------------ */
+  /* 🔥 5️⃣ Auto Map Center */
+  /* ------------------------------------------------ */
+
+  const mapRegion = useMemo(() => {
+    if (childrenList.length > 0 && childrenList[0]?.coordinates) {
+      return {
+        latitude: childrenList[0].coordinates.lat,
+        longitude: childrenList[0].coordinates.lng,
+        latitudeDelta: 0.05,
+        longitudeDelta: 0.05,
+      };
+    }
+
+    return {
+      latitude: 28.4595, // default Gurgaon
+      longitude: 77.0266,
+      latitudeDelta: 0.05,
+      longitudeDelta: 0.05,
+    };
+  }, [childrenList]);
+
+  /* ------------------------------------------------ */
+  /* 🔥 UI START */
+  /* ------------------------------------------------ */
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false}  >
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Image
-              source={{
-                uri: "https://randomuser.me/api/portraits/women/44.jpg",
-              }}
-              style={styles.avatar}
-            />
-            <View style={{ marginLeft: 10 }}>
-              <Text style={styles.parentName}>Sarah Johnson</Text>
-              <Text style={styles.online}>● Online</Text>
-            </View>
-          </View>
-          <View style={{ flexDirection: "row" }}>
-            <TouchableOpacity style={styles.iconBtn}
-              onPress={() => {
-                navigate('notificaton-screen')
-              }}
+      <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
 
-            >
-              <Ionicons name="notifications-outline" size={22} color="#222" />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.iconBtn}
+        {/* ================= MAP SECTION ================= */}
 
-              onPress={() => {
-                navigate('notificaton-screen')
-              }}
-            >
-              <Ionicons name="settings-outline" size={22} color="#222" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Stats */}
-        <View style={styles.statsRow}>
-          <View style={styles.statCard}>
-            <Feather name="smile" size={22} color="#28A745" />
-            <Text style={styles.statTitle}>All Safe</Text>
-            <Text style={styles.statValue}>3/3</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Ionicons name="alert-circle-outline" size={22} color="#007BFF" />
-            <Text style={styles.statTitle}>Alerts Today</Text>
-            <Text style={styles.statValue}>2</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Ionicons name="people-outline" size={22} color="#6F42C1" />
-            <Text style={styles.statTitle}>Active</Text>
-            <Text style={styles.statValue}>3</Text>
-          </View>
-        </View>
-
-        {/* Live Locations */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Live Locations</Text>
-          <Image
-            source={{
-              uri: "https://i.ibb.co/xYM0Jw1/map-placeholder.png",
-            }}
-            style={styles.map}
-          />
-          <View style={styles.tagsRow}>
-            <View style={styles.tag}>
-              <Text style={styles.tagText}>Safe</Text>
-            </View>
-            <View style={[styles.tag, { backgroundColor: "#E0ECFF" }]}>
-              <Text style={[styles.tagText, { color: "#007BFF" }]}>Moving</Text>
-            </View>
-          </View>
+
+          <MapView style={styles.map} initialRegion={mapRegion}>
+
+            {/* 🔵 Parent Marker */}
+            {parentLocation && (
+              <Marker
+                coordinate={{
+                  latitude: parentLocation.lat,
+                  longitude: parentLocation.lng,
+                }}
+                title="You"
+                pinColor="blue"
+              />
+            )}
+
+            {/* 🔴 Child Markers */}
+            {childrenList.map((child) => {
+              if (!child.coordinates) return null;
+
+              return (
+                <Marker
+                  key={child._id}
+                  coordinate={{
+                    latitude: child.coordinates.lat,
+                    longitude: child.coordinates.lng,
+                  }}
+                  title={child.name}
+                  description={child.movementStatus}
+                />
+              );
+            })}
+
+            {/* 🔥 Parent → Child Polyline */}
+            {parentLocation &&
+              childrenList.map((child) => {
+                if (!child.coordinates) return null;
+
+                return (
+                  <Polyline
+                    key={"line-" + child._id}
+                    coordinates={[
+                      {
+                        latitude: parentLocation.lat,
+                        longitude: parentLocation.lng,
+                      },
+                      {
+                        latitude: child.coordinates.lat,
+                        longitude: child.coordinates.lng,
+                      },
+                    ]}
+                    strokeWidth={2}
+                    strokeColor="#007BFF"
+                  />
+                );
+              })}
+          </MapView>
         </View>
 
-        {console.log(childrenList, "childrenList")}
+        {/* ================= CHILD LIST ================= */}
 
-
-
-
-
-        {/* Children */}
         <View style={styles.card}>
-          <View style={styles.childrenHeader}>
-            <Text style={styles.cardTitle}>Children</Text>
-            <TouchableOpacity onPress={() => {
-
-              navigate('add-invite')
-
-
-
-
-            }}>
-              <Text style={styles.addChild}>Connect Children</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* {children.map((child) => (
-            <View key={child.id} style={styles.childRow}>
-              <Image source={{ uri: child.img }} style={styles.childAvatar} />
-              <View style={{ flex: 1, marginLeft: 10 }}>
-                <Text style={styles.childName}>{child.name}</Text>
-                <Text style={styles.childLocation}>{child.location}</Text>
-                <View style={styles.childStatusRow}>
-                  <Ionicons name="battery-charging" size={14} color="#28A745" />
-                  <Text style={styles.childBattery}>{child.battery}</Text>
-                  <View
-                    style={[
-                      styles.statusBadge,
-                      child.status === "safe"
-                        ? { backgroundColor: "#E8F8F1" }
-                        : { backgroundColor: "#E0ECFF" },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.statusText,
-                        child.status === "safe"
-                          ? { color: "#28A745" }
-                          : { color: "#007BFF" },
-                      ]}
-                    >
-                      {child.status}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-              <Text style={styles.childTime}>{child.time}</Text>
-            </View>
-          ))} */}
-
-
+          <Text style={styles.cardTitle}>Children</Text>
 
           {isLoading ? (
-            <Text style={{ marginTop: 12, color: "#666", fontFamily: "Roboto-Regular" }}>
-              Loading children...
-            </Text>
-          ) : initialChildren.length === 0 ? (
-            <Text style={{ marginTop: 12, color: "#666", fontFamily: "Roboto-Regular" }}>
-              No children connected yet
-            </Text>
+            <Text>Loading...</Text>
+          ) : childrenList.length === 0 ? (
+            <Text>No children connected</Text>
           ) : (
-            childrenList.map((child) => (
-              <ChildCardRow key={child._id} child={child} />
-            ))
+            childrenList.map((child, index) => {
+
+              let distanceFromParent = null;
+
+              if (parentLocation && child.coordinates) {
+                distanceFromParent = calculateDistance(
+                  parentLocation.lat,
+                  parentLocation.lng,
+                  child.coordinates.lat,
+                  child.coordinates.lng
+                );
+              }
+
+              return (
+                <View key={child._id} style={styles.childRow}>
+                  <Text style={styles.childName}>{child.name}</Text>
+
+                  {/* 🔥 Distance from Parent */}
+                  {distanceFromParent && (
+                    <Text style={styles.distanceText}>
+                      {distanceFromParent} KM from you
+                    </Text>
+                  )}
+
+                  {/* 🔥 Child ↔ Child Distance */}
+                  {childrenList.length > 1 &&
+                    index === 0 &&
+                    childrenList[1]?.coordinates &&
+                    child.coordinates && (
+                      <Text style={styles.distanceText}>
+                        {calculateDistance(
+                          child.coordinates.lat,
+                          child.coordinates.lng,
+                          childrenList[1].coordinates.lat,
+                          childrenList[1].coordinates.lng
+                        )}{" "}
+                        KM from {childrenList[1].name}
+                      </Text>
+                    )}
+                </View>
+              );
+            })
           )}
-
-
-
-
-
-
-
-        </View>
-
-        {/* Quick Actions */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Quick Actions</Text>
-          <View style={styles.quickRow}>
-            <TouchableOpacity style={styles.quickCard}>
-              <Ionicons name="location-outline" size={22} color="#007BFF" />
-              <Text style={styles.quickTitle}>Safe Zones</Text>
-              <Text style={styles.quickDesc}>Manage geofencing</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={[styles.quickCard, { marginLeft: 12 }]}>
-              <Ionicons name="alert-circle-outline" size={22} color="#FF3B30" />
-              <Text style={styles.quickTitle}>Alerts</Text>
-              <Text style={styles.quickDesc}>View notifications</Text>
-            </TouchableOpacity>
-          </View>
         </View>
       </ScrollView>
-
-      {/* Bottom Tabs */}
-
     </SafeAreaView>
   );
 }
 
+/* ------------------------------------------------ */
+/* 🎨 STYLES */
+/* ------------------------------------------------ */
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F9FAFB" },
 
-  header: {
-    padding: 16,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  avatar: { width: 46, height: 46, borderRadius: 23 },
-  parentName: {
-    fontSize: 16, color: "#111", fontFamily: "Roboto-Bold"
-
-
-    // fontWeight: "700",
-  },
-  online: { fontSize: 13, color: "#28A745", marginTop: 4, fontFamily: "Roboto-Regular" },
-  iconBtn: { marginLeft: 12 },
-
-  statsRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    marginBottom: 10,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: "#fff",
-    marginHorizontal: 4,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  statTitle: { fontSize: 13, color: "#666", marginTop: 6, fontFamily: "Roboto-Regular" },
-  statValue: {
-    fontSize: 16,
-
-    // fontWeight: "700",
-
-    marginTop: 2, color: "#111", fontFamily: "Roboto-Bold"
-  },
-
   card: {
     backgroundColor: "#fff",
-    borderRadius: 14,
-    marginHorizontal: 16,
-    marginTop: 16,
+    margin: 16,
     padding: 16,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
+    borderRadius: 14,
+    elevation: 3,
   },
+
   cardTitle: {
-    fontSize: 15,
-
-    // fontWeight: "700",
-
-    color: "#111", fontFamily: "Roboto-Bold"
+    fontSize: 16,
+    fontWeight: "700",
+    marginBottom: 12,
   },
 
   map: {
-    marginTop: 12,
     width: "100%",
-    height: 150,
-    borderRadius: 10,
-  },
-  tagsRow: { flexDirection: "row", marginTop: 10 },
-  tag: {
-    backgroundColor: "#E8F8F1",
+    height: 260,
     borderRadius: 12,
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    marginRight: 8,
-  },
-  tagText: {
-    fontSize: 12, color: "#28A745", fontFamily: "Roboto-SemiBold",
-
-    // fontWeight: "600" ,
   },
 
-  childrenHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  addChild: {
-    fontSize: 13,
-    // fontWeight: "600",
-    color: "#007BFF", fontFamily: "Roboto-SemiBold"
-  },
   childRow: {
-    flexDirection: "row",
-    alignItems: "center",
     marginTop: 14,
   },
-  childAvatar: { width: 50, height: 50, borderRadius: 14 },
+
   childName: {
     fontSize: 15,
-
-    // fontWeight: "700",
-    fontFamily: "Roboto-Bold",
-    color: "#111"
+    fontWeight: "600",
   },
-  childLocation: { fontSize: 13, color: "#666", marginTop: 2, fontFamily: "Roboto-Regular" },
-  childStatusRow: { flexDirection: "row", alignItems: "center", marginTop: 6 },
-  childBattery: { fontSize: 12, marginLeft: 6, marginRight: 10, color: "#111", fontFamily: "Roboto-Regular" },
-  statusBadge: {
-    borderRadius: 10,
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-  },
-  statusText: {
-    fontSize: 12,
-    //  fontWeight: "600",
 
-    fontFamily: "Roboto-SemiBold",
+  distanceText: {
+    fontSize: 13,
+    color: "#007BFF",
+    marginTop: 4,
   },
-  childTime: { fontSize: 12, color: "#888", fontFamily: "Roboto-Regular", },
-
-  quickRow: { flexDirection: "row", marginTop: 14 },
-  quickCard: {
-    flex: 1,
-    backgroundColor: "#F6F8FA",
-    borderRadius: 12,
-    padding: 14,
-  },
-  quickTitle: {
-    fontSize: 14,
-
-    // fontWeight: "700",
-
-    marginTop: 6, color: "#111", fontFamily: "Roboto-Bold",
-  },
-  quickDesc: { fontSize: 12, color: "#666", marginTop: 2, fontFamily: "Roboto-Regular" },
-
-  bottomTabs: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: "#fff",
-    borderTopWidth: 0.5,
-    borderTopColor: "#ddd",
-    flexDirection: "row",
-    justifyContent: "space-around",
-    paddingVertical: 8,
-  },
-  tab: { alignItems: "center" },
-  tabText: { fontSize: 12, color: "#888", marginTop: 2, fontFamily: "Roboto-Regular", },
-  tabTextActive: { fontSize: 12, color: "#007BFF", marginTop: 2, fontFamily: "Roboto-Regular", },
 });
