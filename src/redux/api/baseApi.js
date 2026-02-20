@@ -28,7 +28,9 @@ const processQueue = (error, token = null) => {
  * - BUT allows skipping auth for refresh call
  */
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: ENV.BASE_URL,
+  // baseUrl: ENV.BASE_URL,
+  baseUrl: 'http://10.241.137.12:4000/',
+
 
   prepareHeaders: async (headers, { extra }) => {
     // 🚫 Refresh API → do NOT attach access token

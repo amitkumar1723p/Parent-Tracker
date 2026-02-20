@@ -24,8 +24,8 @@ type Props = {
 
 export default function ParentLiveMap({
   childrenList,
-  safeZones,
-  parentLocation,
+  safeZones=[] ,
+  parentLocation ={ lat: 20 , lng: 55 },
 }: Props) {
   const initialRegion = useMemo(() => {
     if (childrenList.length === 0) {
@@ -47,10 +47,10 @@ export default function ParentLiveMap({
 
   return (
     <View style={{ height: 350, borderRadius: 16, overflow: "hidden" }}>
-      <MapView style={{ flex: 1 }} initialRegion={initialRegion}>
+      <MapView style={{ flex: 1 }} initialRegion={initialRegion} >
         {/* OSM Tiles */}
         <UrlTile
-          urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+         urlTemplate="https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
           maximumZ={19}
         />
 

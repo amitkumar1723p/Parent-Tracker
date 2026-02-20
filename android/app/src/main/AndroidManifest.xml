@@ -63,9 +63,13 @@
       android:allowBackup="false"
       android:theme="@style/AppTheme"
       android:usesCleartextTraffic="${usesCleartextTraffic}"
-
       android:supportsRtl="true">
 
+<!-- google api key      -->
+
+    <meta-data
+        android:name="com.google.android.geo.API_KEY"
+          android:value="AIzaSyAHpW8JPPxd88ViRb6gNbtOMV9hjGxTsuk" />
 
          <service
        android:name=".location.ForegroundLocationService"
