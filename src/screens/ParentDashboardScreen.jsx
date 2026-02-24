@@ -59,39 +59,82 @@ export default function ParentDashboardScreen() {
     },
   ];
 
+  // const fakeChildren = [
+  //   {
+  //     _id: "1",
+  //     name: "Aarav",
+  //     movementStatus: "safe",
+  //     batteryLevel: 82,
+  //     coordinates: { lat: 28.4625, lng: 77.0715 }, // School ke andar
+  //     trail: [
+  //       { lat: 28.4680, lng: 77.0800 },
+  //       { lat: 28.4650, lng: 77.0750 },
+  //       { lat: 28.4625, lng: 77.0715 },
+  //     ],
+  //   },
+  //   {
+  //     _id: "2",
+  //     name: "Anaya",
+  //     movementStatus: "safe",
+  //     batteryLevel: 76,
+  //     coordinates: { lat: 28.4580, lng: 77.0250 }, // Home ke paas
+  //   },
+  //   {
+  //     _id: "3",
+  //     name: "Vihaan",
+  //     movementStatus: "moving",
+  //     batteryLevel: 64,
+  //     coordinates: { lat: 28.4700, lng: 77.0820 }, // Road pe
+  //     trail: [
+  //       { lat: 28.4660, lng: 77.0780 },
+  //       { lat: 28.4685, lng: 77.0805 },
+  //       { lat: 28.4700, lng: 77.0820 },
+  //     ],
+  //   },
+  // ];
+
   const fakeChildren = [
     {
       _id: "1",
       name: "Aarav",
-      movementStatus: "safe",
-      batteryLevel: 82,
-      coordinates: { lat: 28.4625, lng: 77.0715 }, // School ke andar
-      trail: [
-        { lat: 28.4680, lng: 77.0800 },
-        { lat: 28.4650, lng: 77.0750 },
-        { lat: 28.4625, lng: 77.0715 },
-      ],
+      coordinates: { lat: 28.7041, lng: 77.1025 }, // Delhi
+      safeZone: {
+        center: { lat: 28.7041, lng: 77.1025 },
+        radius: 3000,
+        label: "School Zone",
+      },
     },
     {
       _id: "2",
       name: "Anaya",
-      movementStatus: "safe",
-      batteryLevel: 76,
-      coordinates: { lat: 28.4580, lng: 77.0250 }, // Home ke paas
+      coordinates: { lat: 28.5355, lng: 77.3910 }, // Noida
+      safeZone: {
+        center: { lat: 28.5355, lng: 77.3910 },
+        radius: 3000,
+        label: "Home Zone",
+      },
     },
     {
       _id: "3",
       name: "Vihaan",
-      movementStatus: "moving",
-      batteryLevel: 64,
-      coordinates: { lat: 28.4700, lng: 77.0820 }, // Road pe
-      trail: [
-        { lat: 28.4660, lng: 77.0780 },
-        { lat: 28.4685, lng: 77.0805 },
-        { lat: 28.4700, lng: 77.0820 },
-      ],
+      coordinates: { lat: 28.4595, lng: 77.0266 }, // Gurgaon
+      safeZone: {
+        center: { lat: 28.4595, lng: 77.0266 },
+        radius: 3000,
+        label: "Hostel Zone",
+      },
     },
   ];
+
+  const onFullScreen = () =>
+    navigate("parent-full-map", {
+      childrenList: fakeChildren,
+      safeZones: fakeSafeZones,
+      parentLocation: fakeParentLocation,
+
+    })
+
+
 
 
   return (
@@ -158,9 +201,10 @@ export default function ParentDashboardScreen() {
           <Text style={styles.cardTitle}>Live Locations</Text>
           {console.log(childrenList, "childrenList")}
           <ParentLiveMap
-            childrenList={childrenList}
+            childrenList={fakeChildren}
             safeZones={fakeSafeZones} // agar hai
             parentLocation={fakeParentLocation}
+            onFullScreen={onFullScreen}
           />
 
           <View style={styles.tagsRow}>

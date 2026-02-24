@@ -35,7 +35,7 @@ import ApproveConnectionScreen from "../screens/ApproveConnectionScreen.jsx";
 import showConnectionNotification from "../services/showConnectionNotification.js";
 import createChannels from "../services/notificationChannels.js";
 import notifee, { EventType } from "@notifee/react-native";
-
+import ParentFullMapScreen from '../components/map/ParentFullMapScreen.jsx'
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -322,7 +322,19 @@ const AppNavigator = () => {
         ==================================================== */}
         {userRole === "parent" && (
           <>
+
+
             <Stack.Screen name="parent-dashboard" component={ParentTabs} />
+
+            {/* ✅ ADD THIS */}
+            <Stack.Screen
+              name="parent-full-map"
+              component={ParentFullMapScreen}
+              options={{
+                headerShown: false,
+                presentation: "fullScreenModal", // 🔥 smooth animation
+              }}
+            />
 
             {/* ✅ Parent invite + child add flow */}
             <Stack.Screen name="add-invite" component={AddInviteScreen} />
