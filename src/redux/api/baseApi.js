@@ -29,10 +29,12 @@ const processQueue = (error, token = null) => {
  */
 const rawBaseQuery = fetchBaseQuery({
   // baseUrl: ENV.BASE_URL,
-  baseUrl: 'http://10.241.137.12:4000/',
+  baseUrl: 'http://10.214.6.12:4000',
 
 
   prepareHeaders: async (headers, { extra }) => {
+
+    console.log(headers)
     // 🚫 Refresh API → do NOT attach access token
     if (extra?.skipAuth) {
       return headers;
@@ -103,6 +105,7 @@ export const baseApi = createApi({
             processQueue(null, refreshRes.data.accessToken);
 
             // 🔁 Retry original request
+            console.log(args, api, extraOptions, "-------------------------")
             return rawBaseQuery(args, api, extraOptions);
           }
 

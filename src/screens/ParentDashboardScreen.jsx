@@ -129,7 +129,7 @@ export default function ParentDashboardScreen() {
   const onFullScreen = () =>
     navigate("parent-full-map", {
       childrenList: fakeChildren,
-      safeZones: fakeSafeZones,
+      // safeZones: fakeSafeZones,
       parentLocation: fakeParentLocation,
 
     })
@@ -202,7 +202,7 @@ export default function ParentDashboardScreen() {
           {console.log(childrenList, "childrenList")}
           <ParentLiveMap
             childrenList={fakeChildren}
-            safeZones={fakeSafeZones} // agar hai
+
             parentLocation={fakeParentLocation}
             onFullScreen={onFullScreen}
           />

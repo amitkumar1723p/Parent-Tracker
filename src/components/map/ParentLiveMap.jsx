@@ -37,13 +37,13 @@ export default function ParentLiveMap({
         latitude: child.coordinates.lat,
         longitude: child.coordinates.lng,
       });
-    });
 
-    safeZones.forEach((zone) => {
-      points.push({
-        latitude: zone.lat,
-        longitude: zone.lng,
-      });
+      if (child.safeZone) {
+        points.push({
+          latitude: child.safeZone.center.lat,
+          longitude: child.safeZone.center.lng,
+        });
+      }
     });
 
     if (points.length > 0) {
@@ -80,7 +80,7 @@ export default function ParentLiveMap({
         /> */}
 
         {/* 🟢 Safe Zones */}
-        {safeZones.map((zone) => (
+        {/* {safeZones.map((zone) => (
           <Circle
             key={zone._id}
             center={{ latitude: zone.lat, longitude: zone.lng }}
@@ -90,7 +90,7 @@ export default function ParentLiveMap({
             strokeColor="#22C55E"
             fillColor="rgba(34,197,94,0.25)"
           />
-        ))}
+        ))} */}
 
         {/* 🔵 Parent */}
         {parentLocation && (
@@ -125,6 +125,27 @@ export default function ParentLiveMap({
               3000
             )
             : true;
+
+
+          {/* 🟢 Child Safe Zone Circle */ }
+          {
+            child.safeZone && (
+              <Circle
+                center={{
+                  latitude: child.safeZone.center.lat,
+                  longitude: child.safeZone.center.lng,
+                }}
+                radius={3000}
+                strokeWidth={4}
+                strokeColor={inside ? "#22C55E" : "#EF4444"}
+                fillColor={
+                  inside
+                    ? "rgba(34,197,94,0.25)"
+                    : "rgba(239,68,68,0.25)"
+                }
+              />
+            )
+          }
           return (
             <React.Fragment key={child._id}>
               <Marker
