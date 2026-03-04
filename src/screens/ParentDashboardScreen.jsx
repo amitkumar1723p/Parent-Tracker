@@ -20,6 +20,7 @@ import ChildCardRow from '../components/ParentDasboard/ChildCardRow'
 import { getUser } from "../utils/authStorage";
 import { useParentChildrenLive } from '../hooks/useParentChildrenLive'
 import ParentLiveMap from "../components/map/ParentLiveMap";
+import LogoutButton from '../components/LogoutButton'
 // import MapView, { Marker } from "react-native-maps";
 
 
@@ -154,7 +155,7 @@ export default function ParentDashboardScreen() {
               <Text style={styles.online}>● Online</Text>
             </View>
           </View>
-          <View style={{ flexDirection: "row" }}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
             <TouchableOpacity style={styles.iconBtn}
               onPress={() => {
                 navigate('notificaton-screen')
@@ -171,6 +172,8 @@ export default function ParentDashboardScreen() {
             >
               <Ionicons name="settings-outline" size={22} color="#222" />
             </TouchableOpacity>
+
+            <LogoutButton />
           </View>
         </View>
 

@@ -29,7 +29,8 @@ const processQueue = (error, token = null) => {
  */
 const rawBaseQuery = fetchBaseQuery({
   // baseUrl: ENV.BASE_URL,
-  baseUrl: 'http://10.214.6.12:4000',
+  baseUrl: 'http://10.57.240.12:4000',
+
 
 
   prepareHeaders: async (headers, { extra }) => {

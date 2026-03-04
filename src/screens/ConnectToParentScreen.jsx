@@ -18,7 +18,7 @@ import useHandleMutation from "../hooks/useHandleMutation";
 import { useConnectToParentMutation } from '../redux/api/childApi'
 import { useSelector, useDispatch } from "react-redux";
 import { clearLoadingKey } from "../redux/slices/alertSlice";
-
+import LogoutButton from '../components/LogoutButton'
 export default function ConnectToParentScreen({ }) {
   const [code, setCode] = useState("");
 
@@ -34,6 +34,7 @@ export default function ConnectToParentScreen({ }) {
   return (
     // <SafeAreaView style={styles.safe}>
     <SafeAreaView style={styles.safe} edges={['bottom', "right", "left"]} >
+
       {/* Top Bar */}
       <LinearGradient
 
@@ -63,7 +64,7 @@ export default function ConnectToParentScreen({ }) {
               <MaterialIcons name="family-restroom" size={50} color="#00A676" />
             </LinearGradient>
           </View>
-
+          <LogoutButton />
           {/* Heading */}
           <Text style={styles.heading}>Connect to Your Parent</Text>
           <Text style={styles.subheading}>
