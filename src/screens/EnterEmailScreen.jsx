@@ -96,8 +96,9 @@ export default function EnterEmailScreen() {
                       params: { email },
                       label: "sendOtpLoading",
                     });
+                    console.log(res, 'res')
                     if (res?.status) {
-                      navigate("VerifyOtp", { email });
+                      navigate("VerifyOtp", { email, otp: res?.otp });
                     }
                   }}
                 style={{ marginTop: 15 }}

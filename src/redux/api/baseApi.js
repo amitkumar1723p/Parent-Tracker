@@ -28,8 +28,8 @@ const processQueue = (error, token = null) => {
  * - BUT allows skipping auth for refresh call
  */
 const rawBaseQuery = fetchBaseQuery({
-  // baseUrl: ENV.BASE_URL,
-  baseUrl: 'http://10.57.240.12:4000',
+  baseUrl: ENV.BASE_URL,
+  // baseUrl: 'http://10.57.240.12:4000',
 
 
 

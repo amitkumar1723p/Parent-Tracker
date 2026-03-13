@@ -21,6 +21,7 @@ import { getUser } from "../utils/authStorage";
 import { useParentChildrenLive } from '../hooks/useParentChildrenLive'
 import ParentLiveMap from "../components/map/ParentLiveMap";
 import LogoutButton from '../components/LogoutButton'
+import AddSafeZoneScreen from '../components/ParentDasboard/AddSafeZoneScreen'
 // import MapView, { Marker } from "react-native-maps";
 
 
@@ -202,7 +203,7 @@ export default function ParentDashboardScreen() {
         {/* Live Locations */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Live Locations</Text>
-          {console.log(childrenList, "childrenList")}
+
           <ParentLiveMap
             childrenList={fakeChildren}
 
@@ -224,7 +225,7 @@ export default function ParentDashboardScreen() {
         </View>
 
 
-        {console.log(childrenList, "childrenList")}
+
 
 
 
@@ -279,7 +280,7 @@ export default function ParentDashboardScreen() {
               <Text style={styles.childTime}>{child.time}</Text>
             </View>
           ))} */}
-
+          <AddSafeZoneScreen />
 
 
           {isLoading ? (

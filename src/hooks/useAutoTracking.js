@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
-import { AppState, NativeModules } from "react-native";
+import { Alert, AppState, NativeModules } from "react-native";
 import useLocationPermission from "./useLocationPermission";
 import { getTokens } from "../utils/keychainStorage";
+import { ENV } from "../../config/env";
 
 const { ForegroundLocation } = NativeModules;
 
@@ -23,17 +24,22 @@ export default function useAutoTracking(enabled = true) {
             isServiceStarting.current = true;
 
             try {
+                const baseUrl = `${ENV.BASE_URL}/api/tracking/v1/child/update-live`
+                console.log(baseUrl, "baseUrl")
+
+
                 const granted = await requestPermission();
+                Alert.alert(`${granted, baseUrl}  granted`)
                 if (!granted) return;
 
                 const tokenData = await getTokens();
                 if (!tokenData?.accessToken) return;
 
                 console.log("🚀 Starting service...");
-
+                console.log(ENV.BASE_URL, "=============")
                 ForegroundLocation.start({
                     token: tokenData.accessToken,
-                    baseUrl: `${ENV.BASE_URL}/api/tracking/v1/child/update-live`,
+                    baseUrl: baseUrl,
                 });
 
 

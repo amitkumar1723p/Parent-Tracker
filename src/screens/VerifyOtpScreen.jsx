@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -34,6 +34,24 @@ export default function VerifyOtpScreen({ route }) {
 
     if (value && index < 5) refs[index + 1].current.focus();
   };
+
+  // =============================
+  // development only
+  useEffect(() => {
+    if (route?.params?.otp) {
+      console.log(route, "routed")
+      const code = route.params.otp;
+
+      setOtp(code.split(""));
+
+      handleMutation({
+        apiFunc: verifyOtp,
+        params: { otp: code, email },
+        label: "verifyOtpLoading"
+      });
+    }
+  }, [route?.params?.otp]);
+  // =====================
 
   return (
 

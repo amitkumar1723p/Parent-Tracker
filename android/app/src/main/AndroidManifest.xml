@@ -65,11 +65,12 @@ android:roundIcon="@mipmap/ic_launcher"
       android:usesCleartextTraffic="${usesCleartextTraffic}"
       android:supportsRtl="true">
 
-<!-- google api key      -->
+<!-- google api key      android:value="AIzaSyAHpW8JPPxd88ViRb6gNbtOMV9hjGxTsuk" />   -->
 
     <meta-data
         android:name="com.google.android.geo.API_KEY"
-          android:value="AIzaSyAHpW8JPPxd88ViRb6gNbtOMV9hjGxTsuk" />
+          android:value="AIzaSyBZ9oLLrUjP-P4qrUWRwetcbfN1us4ACyo
+" />
 
          <service
        android:name=".location.ForegroundLocationService"
