@@ -1,123 +1,11 @@
-// import React from "react";
-// import { View, Text, StyleSheet, Image } from "react-native";
-// import Ionicons from "react-native-vector-icons/Ionicons";
 
-// /**
-//  * ✅ ChildCardRow
-//  * child expected shape (backend):
-//  * {
-//  *   _id,
-//  *   name,
-//  *   email,
-//  *   avatarUrl,
-//  *
-//  *   batteryLevel,
-//  *   coordinates
-//  * }
-//  */
-// export default function ChildCardRow({ child }) {
-
-//     console.log(child, "child")
-//     const name = child?.name || "Unnamed";
-//     const avatar = child?.avatarUrl || "https://randomuser.me/api/portraits/lego/1.jpg";
-//     const battery = child?.batteryLevel != null ? `${child.batteryLevel}%` : "--";
-//     const location = child?.coordinates
-//         ? `Lat: ${child.coordinates.lat}, Lng: ${child.coordinates.lng}`
-//         : "Location not available";
-
-//     // ✅ status decide (optional simple logic)
-//     const status = child?.coordinates ? "safe" : "no coordinates";
-
-//     return (
-//         <View style={styles.childRow}>
-//             <Image source={{ uri: avatar }} style={styles.childAvatar} />
-
-//             <View style={{ flex: 1, marginLeft: 10 }}>
-//                 <Text style={styles.childName}>{name}</Text>
-//                 <Text style={styles.childLocation}>{location}</Text>
-
-//                 <View style={styles.childStatusRow}>
-//                     <Ionicons name="battery-charging" size={14} color="#28A745" />
-//                     <Text style={styles.childBattery}>{battery}</Text>
-
-//                     <View
-//                         style={[
-//                             styles.statusBadge,
-//                             status === "safe"
-//                                 ? { backgroundColor: "#E8F8F1" }
-//                                 : { backgroundColor: "#E0ECFF" },
-//                         ]}
-//                     >
-//                         <Text
-//                             style={[
-//                                 styles.statusText,
-//                                 status === "safe"
-//                                     ? { color: "#28A745" }
-//                                     : { color: "#007BFF" },
-//                             ]}
-//                         >
-//                             {status}
-//                         </Text>
-//                     </View>
-//                 </View>
-//             </View>
-
-//             <Text style={styles.childTime}>Live (static)</Text>
-//         </View>
-//     );
-// }
-
-// const styles = StyleSheet.create({
-//     childRow: {
-//         flexDirection: "row",
-//         alignItems: "center",
-//         marginTop: 14,
-//     },
-//     childAvatar: { width: 50, height: 50, borderRadius: 14 },
-//     childName: {
-//         fontSize: 15,
-//         fontFamily: "Roboto-Bold",
-//         color: "#111",
-//     },
-//     childLocation: {
-//         fontSize: 13,
-//         color: "#666",
-//         marginTop: 2,
-//         fontFamily: "Roboto-Regular",
-//     },
-//     childStatusRow: {
-//         flexDirection: "row",
-//         alignItems: "center",
-//         marginTop: 6,
-//     },
-//     childBattery: {
-//         fontSize: 12,
-//         marginLeft: 6,
-//         marginRight: 10,
-//         color: "#111",
-//         fontFamily: "Roboto-Regular",
-//     },
-//     statusBadge: {
-//         borderRadius: 10,
-//         paddingVertical: 2,
-//         paddingHorizontal: 8,
-//     },
-//     statusText: {
-//         fontSize: 12,
-//         fontFamily: "Roboto-SemiBold",
-//     },
-//     childTime: {
-//         fontSize: 12,
-//         color: "#888",
-//         fontFamily: "Roboto-Regular",
-//     },
-// });
 
 
 
 import React from "react";
-import { View, Text, StyleSheet, Image } from "react-native";
+import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
+import { navigate } from "../../navigation/NavigationService";
 
 function getStatusBadge(status) {
     if (status === "RUNNING") return { bg: "#FFE8E8", color: "#FF3B30", text: "running" };
@@ -159,6 +47,29 @@ export default function ChildCardRow({ child }) {
                         </Text>
                     </View>
                 </View>
+
+
+
+                {/* SAFE ZONE BUTTON */}
+                <TouchableOpacity
+                    style={styles.safeBtn}
+                    onPress={() =>
+                        navigate("add-safe-zone", {
+                            childId: child._id,
+                            childName: child.name
+                        })
+                    }
+                >
+                    <Ionicons name="shield-checkmark-outline" size={16} color="#fff" />
+                    <Text style={styles.safeBtnText}>Add Safe Zone</Text>
+                </TouchableOpacity>
+
+
+
+
+
+
+
             </View>
 
             <Text style={styles.childTime}>Live</Text>
@@ -182,4 +93,19 @@ const styles = StyleSheet.create({
     statusBadge: { borderRadius: 10, paddingVertical: 2, paddingHorizontal: 8 },
     statusText: { fontSize: 12, fontFamily: "Roboto-SemiBold" },
     childTime: { fontSize: 12, color: "#888", fontFamily: "Roboto-Regular" },
+
+    safeBtn: {
+        marginTop: 8,
+        backgroundColor: "#007BFF",
+        flexDirection: "row",
+        alignItems: "center",
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 8
+    },
+    safeBtnText: {
+        color: "#fff",
+        marginLeft: 6,
+        fontSize: 12
+    }
 });

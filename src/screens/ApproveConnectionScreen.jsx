@@ -19,7 +19,7 @@ import {
 
 const ApproveConnectionScreen = ({ route }) => {
     const request = route?.params; // 👈 request data
-    console.log(request, "request")
+
     // ✅ SAME EnterEmail style
     const { handleMutation, Loading } = useHandleMutation();
 
@@ -63,7 +63,7 @@ const ApproveConnectionScreen = ({ route }) => {
                     disabled={Loading}
                     style={[styles.actionBtn, styles.rejectBtn, Loading && { opacity: 0.6 }]}
                     onPress={async () => {
-                        console.log(request, "request")
+
 
                         await handleMutation({
                             apiFunc: rejectConnection,
@@ -83,7 +83,7 @@ const ApproveConnectionScreen = ({ route }) => {
                     disabled={Loading}
                     onPress={async () => {
 
-                        console.log(request, "request")
+
                         await handleMutation({
                             apiFunc: approveConnection,
                             params: { childId: request?.childId },

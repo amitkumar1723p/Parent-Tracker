@@ -247,40 +247,8 @@ export default function ParentDashboardScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* {children.map((child) => (
-            <View key={child.id} style={styles.childRow}>
-              <Image source={{ uri: child.img }} style={styles.childAvatar} />
-              <View style={{ flex: 1, marginLeft: 10 }}>
-                <Text style={styles.childName}>{child.name}</Text>
-                <Text style={styles.childLocation}>{child.location}</Text>
-                <View style={styles.childStatusRow}>
-                  <Ionicons name="battery-charging" size={14} color="#28A745" />
-                  <Text style={styles.childBattery}>{child.battery}</Text>
-                  <View
-                    style={[
-                      styles.statusBadge,
-                      child.status === "safe"
-                        ? { backgroundColor: "#E8F8F1" }
-                        : { backgroundColor: "#E0ECFF" },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.statusText,
-                        child.status === "safe"
-                          ? { color: "#28A745" }
-                          : { color: "#007BFF" },
-                      ]}
-                    >
-                      {child.status}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-              <Text style={styles.childTime}>{child.time}</Text>
-            </View>
-          ))} */}
-          <AddSafeZoneScreen />
+
+
 
 
           {isLoading ? (

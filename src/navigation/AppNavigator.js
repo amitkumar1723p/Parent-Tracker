@@ -36,6 +36,7 @@ import showConnectionNotification from "../services/showConnectionNotification.j
 import createChannels from "../services/notificationChannels.js";
 import notifee, { EventType } from "@notifee/react-native";
 import ParentFullMapScreen from '../components/map/ParentFullMapScreen.jsx'
+import AddSafeZoneScreen from '../components/ParentDasboard/AddSafeZoneScreen.jsx'
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -357,6 +358,15 @@ const AppNavigator = () => {
             {/* ✅ Notification flows */}
             <Stack.Screen name="approve-connection" component={ApproveConnectionScreen} />
             <Stack.Screen name="notificaton-screen" component={NotificaitonScreen} />
+
+
+
+
+            <Stack.Screen
+              name="add-safe-zone"
+              component={AddSafeZoneScreen}
+              options={{ headerShown: false }}
+            />
           </>
         )}
 
@@ -382,6 +392,7 @@ const AppNavigator = () => {
 
             <Stack.Screen name="parent-child-connect" component={ConnectedSuccessScreen} />
             <Stack.Screen name="child-dashboard" component={ChildDashboardScreen} />
+
           </>
         )}
       </Stack.Navigator>

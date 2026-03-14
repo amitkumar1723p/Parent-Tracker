@@ -35,7 +35,7 @@ const rawBaseQuery = fetchBaseQuery({
 
   prepareHeaders: async (headers, { extra }) => {
 
-    console.log(headers)
+
     // 🚫 Refresh API → do NOT attach access token
     if (extra?.skipAuth) {
       return headers;

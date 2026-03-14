@@ -1,258 +1,3 @@
-// import React, { useState, useRef } from "react";
-// import {
-//     View,
-//     Text,
-//     StyleSheet,
-//     TextInput,
-//     TouchableOpacity,
-//     Dimensions
-// } from "react-native";
-
-// import MapView, { Marker, Circle } from "react-native-maps";
-// import Slider from "@react-native-community/slider";
-// import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
-
-// const { height } = Dimensions.get("window");
-
-// export default function AddSafeZoneScreen() {
-
-//     const mapRef = useRef(null);
-
-//     const [zoneName, setZoneName] = useState("");
-//     const [radius, setRadius] = useState(1000);
-
-//     const [location, setLocation] = useState({
-//         latitude: 28.4595,
-//         longitude: 77.0266,
-//     });
-
-//     const onMapPress = (e) => {
-//         const { latitude, longitude } = e.nativeEvent.coordinate;
-
-//         setLocation({
-//             latitude,
-//             longitude
-//         });
-//     };
-
-//     return (
-//         <View style={styles.container}>
-
-//             {/* HEADER */}
-//             <View style={styles.header}>
-//                 <Text style={styles.title}>Add Safe Zone</Text>
-//                 <Text style={styles.subtitle}>
-//                     Create a safe area for your child. You will receive alerts
-//                     when your child enters or leaves this zone.
-//                 </Text>
-//             </View>
-
-//             {/* SEARCH */}
-//             <View style={styles.searchContainer}>
-//                 <GooglePlacesAutocomplete
-//                     placeholder="Search location"
-//                     fetchDetails
-//                     onPress={(data, details = null) => {
-//                         console.log(data, "data=============================")
-
-//                         const lat = details.geometry.location.lat;
-//                         const lng = details.geometry.location.lng;
-
-//                         setLocation({
-//                             latitude: lat,
-//                             longitude: lng
-//                         });
-
-//                         mapRef.current.animateToRegion({
-//                             latitude: lat,
-//                             longitude: lng,
-//                             latitudeDelta: 0.01,
-//                             longitudeDelta: 0.01
-//                         });
-
-//                     }}
-//                     query={{
-//                         key: "AIzaSyBZ9oLLrUjP-P4qrUWRwetcbfN1us4ACyo",
-//                         language: "en"
-//                     }}
-//                     styles={{
-//                         textInput: styles.searchInput
-//                     }}
-//                 />
-//             </View>
-
-//             {/* MAP */}
-//             <View style={styles.mapWrapper}>
-//                 <MapView
-//                     ref={mapRef}
-//                     style={styles.map}
-//                     onPress={onMapPress}
-//                     initialRegion={{
-//                         latitude: location.latitude,
-//                         longitude: location.longitude,
-//                         latitudeDelta: 0.01,
-//                         longitudeDelta: 0.01
-//                     }}
-//                 >
-
-//                     <Marker coordinate={location} />
-
-//                     <Circle
-//                         center={location}
-//                         radius={radius}
-//                         strokeWidth={2}
-//                         strokeColor="#007BFF"
-//                         fillColor="rgba(0,123,255,0.25)"
-//                     />
-
-//                 </MapView>
-//             </View>
-
-//             {/* RADIUS */}
-//             <View style={styles.radiusCard}>
-//                 <Text style={styles.sectionTitle}>
-//                     Safe Zone Radius
-//                 </Text>
-
-//                 <Text style={styles.radiusValue}>
-//                     {(radius / 1000).toFixed(1)} km
-//                 </Text>
-
-//                 <Slider
-//                     minimumValue={500}
-//                     maximumValue={5000}
-//                     value={radius}
-//                     step={100}
-//                     onValueChange={(value) => setRadius(value)}
-//                     minimumTrackTintColor="#007BFF"
-//                     maximumTrackTintColor="#ddd"
-//                 />
-
-//             </View>
-
-//             {/* ZONE NAME */}
-//             <View style={styles.inputCard}>
-//                 <Text style={styles.sectionTitle}>Zone Name</Text>
-
-//                 <TextInput
-//                     placeholder="Example: School / Home"
-//                     value={zoneName}
-//                     onChangeText={setZoneName}
-//                     style={styles.input}
-//                 />
-//             </View>
-
-//             {/* SAVE */}
-//             <TouchableOpacity style={styles.saveBtn}>
-//                 <Text style={styles.saveText}>
-//                     Save Safe Zone
-//                 </Text>
-//             </TouchableOpacity>
-
-//         </View>
-//     );
-// }
-
-// const styles = StyleSheet.create({
-
-//     container: {
-//         flex: 1,
-//         backgroundColor: "#F9FAFB"
-//     },
-
-//     header: {
-//         padding: 16
-//     },
-
-//     title: {
-//         fontSize: 20,
-//         fontWeight: "700",
-//         color: "#111"
-//     },
-
-//     subtitle: {
-//         marginTop: 6,
-//         color: "#666",
-//         fontSize: 13
-//     },
-
-//     searchContainer: {
-//         paddingHorizontal: 16,
-//         marginBottom: 10
-//     },
-
-//     searchInput: {
-//         borderRadius: 10,
-//         borderWidth: 1,
-//         borderColor: "#ddd",
-//         height: 45
-//     },
-
-//     mapWrapper: {
-//         height: height * 0.35,
-//         marginHorizontal: 16,
-//         borderRadius: 16,
-//         overflow: "hidden"
-//     },
-
-//     map: {
-//         flex: 1
-//     },
-
-//     radiusCard: {
-//         marginTop: 16,
-//         backgroundColor: "#fff",
-//         marginHorizontal: 16,
-//         padding: 16,
-//         borderRadius: 14
-//     },
-
-//     sectionTitle: {
-//         fontSize: 15,
-//         fontWeight: "600",
-//         color: "#111"
-//     },
-
-//     radiusValue: {
-//         marginTop: 6,
-//         fontSize: 14,
-//         color: "#007BFF"
-//     },
-
-//     inputCard: {
-//         marginTop: 16,
-//         backgroundColor: "#fff",
-//         marginHorizontal: 16,
-//         padding: 16,
-//         borderRadius: 14
-//     },
-
-//     input: {
-//         borderWidth: 1,
-//         borderColor: "#ddd",
-//         marginTop: 10,
-//         borderRadius: 10,
-//         paddingHorizontal: 10,
-//         height: 45
-//     },
-
-//     saveBtn: {
-//         marginTop: 20,
-//         marginHorizontal: 16,
-//         backgroundColor: "#007BFF",
-//         padding: 16,
-//         borderRadius: 12,
-//         alignItems: "center"
-//     },
-
-//     saveText: {
-//         color: "#fff",
-//         fontWeight: "700"
-//     }
-
-// });
-
-
 import React, { useState, useRef } from "react";
 import {
     View,
@@ -260,11 +5,13 @@ import {
     StyleSheet,
     TextInput,
     TouchableOpacity,
+    FlatList,
     Dimensions
 } from "react-native";
 
 import MapView, { Marker, Circle } from "react-native-maps";
 import Slider from "@react-native-community/slider";
+import axios from "axios";
 
 const { height } = Dimensions.get("window");
 
@@ -275,37 +22,134 @@ export default function AddSafeZoneScreen() {
     const [zoneName, setZoneName] = useState("");
     const [radius, setRadius] = useState(1000);
 
+    const [search, setSearch] = useState("");
+    const [results, setResults] = useState([]);
+
     const [location, setLocation] = useState({
         latitude: 28.4595,
         longitude: 77.0266
     });
 
-    const onMapPress = (e) => {
-        const { latitude, longitude } = e.nativeEvent.coordinate;
+
+    // SEARCH FUNCTION
+    const searchLocation = async (text) => {
+
+        setSearch(text);
+
+        if (text.length < 3) {
+            setResults([]);
+            return;
+        }
+
+        try {
+
+            const url = `https://nominatim.openstreetmap.org/search?q=${text}&format=json&limit=5`;
+
+
+            const res = await axios.get(url);
+            console.log(res, "res")
+
+            setResults(res.data);
+
+        } catch (err) {
+            console.log(err);
+        }
+
+    };
+
+
+    // SELECT SEARCH RESULT
+    const selectLocation = (item) => {
+
+        const lat = parseFloat(item.lat);
+        const lng = parseFloat(item.lon);
 
         setLocation({
-            latitude,
-            longitude
+            latitude: lat,
+            longitude: lng
         });
+
+        mapRef.current.animateToRegion({
+            latitude: lat,
+            longitude: lng,
+            latitudeDelta: 0.02,
+            longitudeDelta: 0.02
+        });
+
+        setResults([]);
     };
 
-    const setQuickRadius = (value) => {
-        setRadius(value);
+
+    // MAP TAP
+    const onMapPress = (e) => {
+
+        const { latitude, longitude } = e.nativeEvent.coordinate;
+
+        setLocation({ latitude, longitude });
+
     };
+
 
     return (
         <View style={styles.container}>
 
+
             {/* HEADER */}
             <View style={styles.header}>
-                <Text style={styles.title}>Add Safe Zone</Text>
-                <Text style={styles.subtitle}>
-                    Tap on the map to choose the safe area for your child
+
+                <Text style={styles.title}>
+                    Add Safe Zone
                 </Text>
+
+                <Text style={styles.subtitle}>
+                    Search location or tap on map
+                </Text>
+
             </View>
 
+
+            {/* SEARCH BAR */}
+
+            <View style={styles.searchContainer}>
+
+                <TextInput
+                    placeholder="Search city / pincode / sector"
+                    value={search}
+                    onChangeText={searchLocation}
+                    style={styles.searchInput}
+                />
+
+                {results.length > 0 && (
+
+                    <FlatList
+                        data={results}
+                        keyExtractor={(item, index) => index.toString()}
+                        style={styles.resultBox}
+                        renderItem={({ item }) => (
+
+                            <TouchableOpacity
+                                style={styles.resultItem}
+                                onPress={() => selectLocation(item)}
+                            >
+
+                                <Text style={styles.resultText}>
+                                    {item.display_name}
+                                </Text>
+
+                            </TouchableOpacity>
+
+                        )}
+                    />
+
+                )}
+
+            </View>
+
+
             {/* MAP */}
+
             <View style={styles.mapWrapper}>
+
                 <MapView
                     ref={mapRef}
                     style={styles.map}
@@ -336,45 +180,17 @@ export default function AddSafeZoneScreen() {
                     />
 
                 </MapView>
-            </View>
-
-            {/* QUICK RADIUS */}
-            <View style={styles.quickRadius}>
-
-                <TouchableOpacity
-                    style={styles.radiusChip}
-                    onPress={() => setQuickRadius(500)}
-                >
-                    <Text style={styles.chipText}>500m</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    style={styles.radiusChip}
-                    onPress={() => setQuickRadius(1000)}
-                >
-                    <Text style={styles.chipText}>1 km</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    style={styles.radiusChip}
-                    onPress={() => setQuickRadius(2000)}
-                >
-                    <Text style={styles.chipText}>2 km</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    style={styles.radiusChip}
-                    onPress={() => setQuickRadius(3000)}
-                >
-                    <Text style={styles.chipText}>3 km</Text>
-                </TouchableOpacity>
 
             </View>
 
-            {/* RADIUS SLIDER */}
+
+            {/* RADIUS */}
+
             <View style={styles.radiusCard}>
 
-                <Text style={styles.sectionTitle}>Custom Radius</Text>
+                <Text style={styles.sectionTitle}>
+                    Safe Zone Radius
+                </Text>
 
                 <Text style={styles.radiusValue}>
                     {(radius / 1000).toFixed(1)} km
@@ -382,8 +198,8 @@ export default function AddSafeZoneScreen() {
 
                 <Slider
                     minimumValue={500}
-                    maximumValue={5000}
-                    step={100}
+                    maximumValue={100000}
+                    step={500}
                     value={radius}
                     onValueChange={(value) => setRadius(value)}
                     minimumTrackTintColor="#007BFF"
@@ -392,13 +208,17 @@ export default function AddSafeZoneScreen() {
 
             </View>
 
+
             {/* ZONE NAME */}
+
             <View style={styles.inputCard}>
 
-                <Text style={styles.sectionTitle}>Zone Name</Text>
+                <Text style={styles.sectionTitle}>
+                    Zone Name
+                </Text>
 
                 <TextInput
-                    placeholder="Example: School / Home"
+                    placeholder="Example: Home / Office / Parking"
                     value={zoneName}
                     onChangeText={setZoneName}
                     style={styles.input}
@@ -406,14 +226,22 @@ export default function AddSafeZoneScreen() {
 
             </View>
 
+
             {/* SAVE BUTTON */}
+
             <TouchableOpacity style={styles.saveBtn}>
-                <Text style={styles.saveText}>Save Safe Zone</Text>
+
+                <Text style={styles.saveText}>
+                    Save Safe Zone
+                </Text>
+
             </TouchableOpacity>
+
 
         </View>
     );
 }
+
 
 const styles = StyleSheet.create({
 
@@ -428,43 +256,53 @@ const styles = StyleSheet.create({
 
     title: {
         fontSize: 20,
-        fontWeight: "700",
-        color: "#111"
+        fontWeight: "700"
     },
 
     subtitle: {
-        marginTop: 6,
-        color: "#666",
+        marginTop: 4,
+        color: "#666"
+    },
+
+    searchContainer: {
+        paddingHorizontal: 16
+    },
+
+    searchInput: {
+        borderWidth: 1,
+        borderColor: "#ddd",
+        borderRadius: 10,
+        height: 45,
+        paddingHorizontal: 10
+    },
+
+    resultBox: {
+        backgroundColor: "#fff",
+        borderRadius: 10,
+        marginTop: 4,
+        maxHeight: 200
+    },
+
+    resultItem: {
+        padding: 12,
+        borderBottomWidth: 1,
+        borderColor: "#eee"
+    },
+
+    resultText: {
         fontSize: 13
     },
 
     mapWrapper: {
         height: height * 0.38,
         marginHorizontal: 16,
+        marginTop: 10,
         borderRadius: 16,
         overflow: "hidden"
     },
 
     map: {
         flex: 1
-    },
-
-    quickRadius: {
-        flexDirection: "row",
-        justifyContent: "space-around",
-        marginTop: 14
-    },
-
-    radiusChip: {
-        backgroundColor: "#E8F1FF",
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: 20
-    },
-
-    chipText: {
-        color: "#007BFF",
-        fontWeight: "600"
     },
 
     radiusCard: {
@@ -477,13 +315,11 @@ const styles = StyleSheet.create({
 
     sectionTitle: {
         fontSize: 15,
-        fontWeight: "600",
-        color: "#111"
+        fontWeight: "600"
     },
 
     radiusValue: {
         marginTop: 6,
-        fontSize: 14,
         color: "#007BFF"
     },
 
