@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
     View,
     Text,
@@ -6,12 +6,15 @@ import {
     TextInput,
     TouchableOpacity,
     FlatList,
-    Dimensions
+    Dimensions,
+    Keyboard,
 } from "react-native";
 
 import MapView, { Marker, Circle } from "react-native-maps";
 import Slider from "@react-native-community/slider";
-import axios from "axios";
+
+import useDebounce from "../../hooks/useDebounce";
+import { useLazySearchLocationQuery } from "../../redux/api/locationApi";
 
 const { height } = Dimensions.get("window");
 
@@ -19,46 +22,52 @@ export default function AddSafeZoneScreen() {
 
     const mapRef = useRef(null);
 
+    const [search, setSearch] = useState("");
+    const debouncedSearch = useDebounce(search, 600);
+
+    const [results, setResults] = useState([]);
+
     const [zoneName, setZoneName] = useState("");
     const [radius, setRadius] = useState(1000);
 
-    const [search, setSearch] = useState("");
-    const [results, setResults] = useState([]);
-
     const [location, setLocation] = useState({
         latitude: 28.4595,
-        longitude: 77.0266
+        longitude: 77.0266,
     });
 
+    const [triggerSearch] = useLazySearchLocationQuery();
 
-    // SEARCH FUNCTION
-    const searchLocation = async (text) => {
+    // SEARCH EFFECT
+    useEffect(() => {
 
-        setSearch(text);
-
-        if (text.length < 3) {
+        if (debouncedSearch.length < 3) {
             setResults([]);
             return;
         }
 
-        try {
+        const fetchLocation = async () => {
 
-            const url = `https://nominatim.openstreetmap.org/search?q=${text}&format=json&limit=5`;
+            try {
+                console.log("Api Call Start ....")
+                const res = await triggerSearch(debouncedSearch).unwrap();
+                console.log(res, 'res')
+
+                console.log('Api Call  End .....')
+                setResults(res);
+
+            } catch (err) {
+                console.log("Search error", err);
+            }
+
+        };
+
+        fetchLocation();
+
+    }, [debouncedSearch]);
 
 
-            const res = await axios.get(url);
-            console.log(res, "res")
 
-            setResults(res.data);
-
-        } catch (err) {
-            console.log(err);
-        }
-
-    };
-
-
-    // SELECT SEARCH RESULT
+    // SELECT RESULT
     const selectLocation = (item) => {
 
         const lat = parseFloat(item.lat);
@@ -66,17 +75,18 @@ export default function AddSafeZoneScreen() {
 
         setLocation({
             latitude: lat,
-            longitude: lng
+            longitude: lng,
         });
 
-        mapRef.current.animateToRegion({
+        mapRef.current?.animateToRegion({
             latitude: lat,
             longitude: lng,
             latitudeDelta: 0.02,
-            longitudeDelta: 0.02
+            longitudeDelta: 0.02,
         });
 
         setResults([]);
+        Keyboard.dismiss();
     };
 
 
@@ -85,16 +95,20 @@ export default function AddSafeZoneScreen() {
 
         const { latitude, longitude } = e.nativeEvent.coordinate;
 
-        setLocation({ latitude, longitude });
+        setLocation({
+            latitude,
+            longitude,
+        });
 
     };
 
 
     return (
+
         <View style={styles.container}>
 
-
             {/* HEADER */}
+
             <View style={styles.header}>
 
                 <Text style={styles.title}>
@@ -102,27 +116,29 @@ export default function AddSafeZoneScreen() {
                 </Text>
 
                 <Text style={styles.subtitle}>
-                    Search location or tap on map
+                    Search location or tap map
                 </Text>
 
             </View>
 
 
-            {/* SEARCH BAR */}
+
+            {/* SEARCH */}
 
             <View style={styles.searchContainer}>
 
                 <TextInput
                     placeholder="Search city / pincode / sector"
                     value={search}
-                    onChangeText={searchLocation}
+                    onChangeText={setSearch}
                     style={styles.searchInput}
                 />
 
-                {results.length > 0 && (
+                {results?.length > 0 && (
 
                     <FlatList
                         data={results}
+                        keyboardShouldPersistTaps="handled"
                         keyExtractor={(item, index) => index.toString()}
                         style={styles.resultBox}
                         renderItem={({ item }) => (
@@ -146,6 +162,7 @@ export default function AddSafeZoneScreen() {
             </View>
 
 
+
             {/* MAP */}
 
             <View style={styles.mapWrapper}>
@@ -158,7 +175,7 @@ export default function AddSafeZoneScreen() {
                         latitude: location.latitude,
                         longitude: location.longitude,
                         latitudeDelta: 0.01,
-                        longitudeDelta: 0.01
+                        longitudeDelta: 0.01,
                     }}
                 >
 
@@ -182,6 +199,7 @@ export default function AddSafeZoneScreen() {
                 </MapView>
 
             </View>
+
 
 
             {/* RADIUS */}
@@ -209,6 +227,7 @@ export default function AddSafeZoneScreen() {
             </View>
 
 
+
             {/* ZONE NAME */}
 
             <View style={styles.inputCard}>
@@ -218,7 +237,7 @@ export default function AddSafeZoneScreen() {
                 </Text>
 
                 <TextInput
-                    placeholder="Example: Home / Office / Parking"
+                    placeholder="Example: Home / Office"
                     value={zoneName}
                     onChangeText={setZoneName}
                     style={styles.input}
@@ -227,7 +246,8 @@ export default function AddSafeZoneScreen() {
             </View>
 
 
-            {/* SAVE BUTTON */}
+
+            {/* SAVE */}
 
             <TouchableOpacity style={styles.saveBtn}>
 
@@ -237,8 +257,8 @@ export default function AddSafeZoneScreen() {
 
             </TouchableOpacity>
 
-
         </View>
+
     );
 }
 
@@ -355,3 +375,4 @@ const styles = StyleSheet.create({
     }
 
 });
+

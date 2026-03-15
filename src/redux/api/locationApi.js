@@ -14,9 +14,10 @@ export const locationApi = createApi({
     endpoints: (builder) => ({
         searchLocation: builder.query({
             query: (text) =>
-                `search?q=${text}&format=json&limit=6`,
+                `search?q=${encodeURIComponent(text)}&format=json&limit=6`,
         }),
     }),
+
 });
 
 export const { useLazySearchLocationQuery } = locationApi;
