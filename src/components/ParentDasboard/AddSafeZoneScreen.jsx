@@ -7,11 +7,13 @@ import {
     TouchableOpacity,
     FlatList,
     Dimensions,
-    Keyboard,
+    Keyboard
 } from "react-native";
 
 import MapView, { Marker, Circle } from "react-native-maps";
 import Slider from "@react-native-community/slider";
+import Icon from "react-native-vector-icons/MaterialIcons";
+import Voice from "@react-native-community/voice";
 
 import useDebounce from "../../hooks/useDebounce";
 import { useLazySearchLocationQuery } from "../../redux/api/locationApi";
@@ -23,21 +25,54 @@ export default function AddSafeZoneScreen() {
     const mapRef = useRef(null);
 
     const [search, setSearch] = useState("");
-    const debouncedSearch = useDebounce(search, 600);
-
     const [results, setResults] = useState([]);
 
     const [zoneName, setZoneName] = useState("");
     const [radius, setRadius] = useState(1000);
 
+    const [listening, setListening] = useState(false);
+
+    const debouncedSearch = useDebounce(search, 600);
+
     const [location, setLocation] = useState({
         latitude: 28.4595,
-        longitude: 77.0266,
+        longitude: 77.0266
     });
 
     const [triggerSearch] = useLazySearchLocationQuery();
 
-    // SEARCH EFFECT
+
+    // VOICE RESULT
+    useEffect(() => {
+
+        Voice.onSpeechResults = (event) => {
+            const text = event.value[0];
+            setSearch(text);
+        };
+
+        return () => {
+            Voice.destroy().then(Voice.removeAllListeners);
+        };
+
+    }, []);
+
+
+    // START VOICE
+    const startVoice = async () => {
+
+        try {
+
+            setListening(true);
+            await Voice.start("en-US");
+
+        } catch (e) {
+            console.log(e);
+        }
+
+    };
+
+
+    // SEARCH LOCATION
     useEffect(() => {
 
         if (debouncedSearch.length < 3) {
@@ -48,15 +83,14 @@ export default function AddSafeZoneScreen() {
         const fetchLocation = async () => {
 
             try {
-                console.log("Api Call Start ....")
-                const res = await triggerSearch(debouncedSearch).unwrap();
-                console.log(res, 'res')
 
-                console.log('Api Call  End .....')
+                const res = await triggerSearch(debouncedSearch).unwrap();
                 setResults(res);
 
             } catch (err) {
-                console.log("Search error", err);
+
+                console.log(err);
+
             }
 
         };
@@ -64,7 +98,6 @@ export default function AddSafeZoneScreen() {
         fetchLocation();
 
     }, [debouncedSearch]);
-
 
 
     // SELECT RESULT
@@ -75,18 +108,19 @@ export default function AddSafeZoneScreen() {
 
         setLocation({
             latitude: lat,
-            longitude: lng,
+            longitude: lng
         });
 
         mapRef.current?.animateToRegion({
             latitude: lat,
             longitude: lng,
             latitudeDelta: 0.02,
-            longitudeDelta: 0.02,
+            longitudeDelta: 0.02
         });
 
         setResults([]);
         Keyboard.dismiss();
+
     };
 
 
@@ -97,75 +131,88 @@ export default function AddSafeZoneScreen() {
 
         setLocation({
             latitude,
-            longitude,
+            longitude
         });
 
     };
+
 
 
     return (
 
         <View style={styles.container}>
 
-            {/* HEADER */}
+            <Text style={styles.title}>
+                Add Safe Zone
+            </Text>
 
-            <View style={styles.header}>
 
-                <Text style={styles.title}>
-                    Add Safe Zone
-                </Text>
+            {/* INSTRUCTION */}
 
-                <Text style={styles.subtitle}>
-                    Search location or tap map
+            <View style={styles.infoCard}>
+
+                <Text style={styles.infoText}>
+
+                    Search by city, sector, landmark or pincode.
+                    If your address doesn't appear, search a nearby famous place
+                    and tap the map to mark your exact location.
+
                 </Text>
 
             </View>
 
 
-
             {/* SEARCH */}
 
-            <View style={styles.searchContainer}>
+            <View style={styles.searchWrapper}>
+
+                <Icon name="search" size={20} color="#666" />
 
                 <TextInput
-                    placeholder="Search city / pincode / sector"
+                    placeholder="Search location"
                     value={search}
                     onChangeText={setSearch}
                     style={styles.searchInput}
                 />
 
-                {results?.length > 0 && (
-
-                    <FlatList
-                        data={results}
-                        keyboardShouldPersistTaps="handled"
-                        keyExtractor={(item, index) => index.toString()}
-                        style={styles.resultBox}
-                        renderItem={({ item }) => (
-
-                            <TouchableOpacity
-                                style={styles.resultItem}
-                                onPress={() => selectLocation(item)}
-                            >
-
-                                <Text style={styles.resultText}>
-                                    {item.display_name}
-                                </Text>
-
-                            </TouchableOpacity>
-
-                        )}
-                    />
-
-                )}
+                <TouchableOpacity onPress={startVoice}>
+                    <Icon name="mic" size={22} color="#2563EB" />
+                </TouchableOpacity>
 
             </View>
 
 
+            {/* SEARCH RESULTS */}
+
+            {results.length > 0 && (
+
+                <FlatList
+                    data={results}
+                    keyboardShouldPersistTaps="handled"
+                    keyExtractor={(item, index) => index.toString()}
+                    style={styles.resultBox}
+                    renderItem={({ item }) => (
+
+                        <TouchableOpacity
+                            style={styles.resultItem}
+                            onPress={() => selectLocation(item)}
+                        >
+
+                            <Text style={styles.resultText}>
+                                {item.display_name}
+                            </Text>
+
+                        </TouchableOpacity>
+
+                    )}
+                />
+
+            )}
+
 
             {/* MAP */}
 
-            <View style={styles.mapWrapper}>
+            <View style={styles.mapCard}>
 
                 <MapView
                     ref={mapRef}
@@ -175,7 +222,7 @@ export default function AddSafeZoneScreen() {
                         latitude: location.latitude,
                         longitude: location.longitude,
                         latitudeDelta: 0.01,
-                        longitudeDelta: 0.01,
+                        longitudeDelta: 0.01
                     }}
                 >
 
@@ -184,6 +231,7 @@ export default function AddSafeZoneScreen() {
                         draggable
                         onDragEnd={(e) => {
                             const { latitude, longitude } = e.nativeEvent.coordinate;
+
                             setLocation({ latitude, longitude });
                         }}
                     />
@@ -192,8 +240,8 @@ export default function AddSafeZoneScreen() {
                         center={location}
                         radius={radius}
                         strokeWidth={2}
-                        strokeColor="#007BFF"
-                        fillColor="rgba(0,123,255,0.25)"
+                        strokeColor="#2563EB"
+                        fillColor="rgba(37,99,235,0.2)"
                     />
 
                 </MapView>
@@ -204,24 +252,23 @@ export default function AddSafeZoneScreen() {
 
             {/* RADIUS */}
 
-            <View style={styles.radiusCard}>
+            <View style={styles.card}>
 
-                <Text style={styles.sectionTitle}>
+                <Text style={styles.label}>
                     Safe Zone Radius
                 </Text>
 
-                <Text style={styles.radiusValue}>
-                    {(radius / 1000).toFixed(1)} km
+                <Text style={styles.radiusText}>
+                    {(radius / 1000).toFixed(1)} KM
                 </Text>
 
                 <Slider
                     minimumValue={500}
-                    maximumValue={100000}
-                    step={500}
+                    maximumValue={5000}
+                    step={100}
                     value={radius}
-                    onValueChange={(value) => setRadius(value)}
-                    minimumTrackTintColor="#007BFF"
-                    maximumTrackTintColor="#ddd"
+                    onValueChange={setRadius}
+                    minimumTrackTintColor="#2563EB"
                 />
 
             </View>
@@ -230,14 +277,14 @@ export default function AddSafeZoneScreen() {
 
             {/* ZONE NAME */}
 
-            <View style={styles.inputCard}>
+            <View style={styles.card}>
 
-                <Text style={styles.sectionTitle}>
+                <Text style={styles.label}>
                     Zone Name
                 </Text>
 
                 <TextInput
-                    placeholder="Example: Home / Office"
+                    placeholder="Home / School / Office"
                     value={zoneName}
                     onChangeText={setZoneName}
                     style={styles.input}
@@ -260,6 +307,7 @@ export default function AddSafeZoneScreen() {
         </View>
 
     );
+
 }
 
 
@@ -267,40 +315,51 @@ const styles = StyleSheet.create({
 
     container: {
         flex: 1,
-        backgroundColor: "#F9FAFB"
-    },
-
-    header: {
+        backgroundColor: "#F4F6FA",
         padding: 16
     },
 
     title: {
-        fontSize: 20,
-        fontWeight: "700"
+        fontSize: 22,
+        fontWeight: "700",
+        marginBottom: 10
     },
 
-    subtitle: {
-        marginTop: 4,
-        color: "#666"
+    infoCard: {
+        backgroundColor: "#E8F0FF",
+        padding: 12,
+        borderRadius: 12,
+        marginBottom: 10
     },
 
-    searchContainer: {
-        paddingHorizontal: 16
+    infoText: {
+        fontSize: 13,
+        color: "#444"
+    },
+
+    searchWrapper: {
+        flexDirection: "row",
+        alignItems: "center",
+        backgroundColor: "#fff",
+        borderRadius: 14,
+        paddingHorizontal: 12,
+        height: 48,
+        shadowColor: "#000",
+        shadowOpacity: 0.05,
+        shadowRadius: 5,
+        marginBottom: 6
     },
 
     searchInput: {
-        borderWidth: 1,
-        borderColor: "#ddd",
-        borderRadius: 10,
-        height: 45,
-        paddingHorizontal: 10
+        flex: 1,
+        marginHorizontal: 10
     },
 
     resultBox: {
         backgroundColor: "#fff",
-        borderRadius: 10,
-        marginTop: 4,
-        maxHeight: 200
+        borderRadius: 12,
+        maxHeight: 200,
+        marginBottom: 10
     },
 
     resultItem: {
@@ -313,66 +372,57 @@ const styles = StyleSheet.create({
         fontSize: 13
     },
 
-    mapWrapper: {
-        height: height * 0.38,
-        marginHorizontal: 16,
-        marginTop: 10,
-        borderRadius: 16,
-        overflow: "hidden"
+    mapCard: {
+        height: height * 0.35,
+        borderRadius: 18,
+        overflow: "hidden",
+        marginBottom: 12
     },
 
     map: {
         flex: 1
     },
 
-    radiusCard: {
-        marginTop: 16,
+    card: {
         backgroundColor: "#fff",
-        marginHorizontal: 16,
         padding: 16,
-        borderRadius: 14
+        borderRadius: 14,
+        marginBottom: 12
     },
 
-    sectionTitle: {
+    label: {
         fontSize: 15,
         fontWeight: "600"
     },
 
-    radiusValue: {
-        marginTop: 6,
-        color: "#007BFF"
-    },
-
-    inputCard: {
-        marginTop: 16,
-        backgroundColor: "#fff",
-        marginHorizontal: 16,
-        padding: 16,
-        borderRadius: 14
+    radiusText: {
+        marginTop: 4,
+        marginBottom: 6,
+        color: "#2563EB"
     },
 
     input: {
         borderWidth: 1,
         borderColor: "#ddd",
-        marginTop: 10,
         borderRadius: 10,
         paddingHorizontal: 10,
-        height: 45
+        height: 45,
+        marginTop: 10
     },
 
     saveBtn: {
-        marginTop: 20,
-        marginHorizontal: 16,
-        backgroundColor: "#007BFF",
-        padding: 16,
-        borderRadius: 12,
-        alignItems: "center"
+        backgroundColor: "#2563EB",
+        height: 55,
+        borderRadius: 16,
+        justifyContent: "center",
+        alignItems: "center",
+        marginTop: 6
     },
 
     saveText: {
         color: "#fff",
-        fontWeight: "700"
+        fontWeight: "700",
+        fontSize: 16
     }
 
 });
-

@@ -33,7 +33,7 @@ const mmkvStorage = {
 
   removeItem: (key) => {
     try {
-      storage.delete(key);
+      storage.remove(key);
       return true;
     } catch (e) {
       console.error("MMKV removeItem error:", e);
@@ -87,7 +87,7 @@ const mmkvStorage = {
       return 0;
     }
   },
-    // 👉 NEW: CLEAR ALL MMKV DATA
+  // 👉 NEW: CLEAR ALL MMKV DATA
   clearAll: () => {
     try {
       storage.clearAll();
